@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>しぜんばこ</title>
+<style>
+:root{--bg:#0c0f15;--panel:#151a24;--line:#283042;--text:#e6e9f0;--dim:#8a93a6;--acc:#4fb3ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif;font-size:14px}
+#app{display:flex;flex-direction:column;height:100vh;padding:6px 8px 8px}
+#top{display:flex;gap:8px;align-items:center;height:40px;flex:none}
+#top h1{font-size:17px;margin:0 6px 0 2px;letter-spacing:.05em;white-space:nowrap}
+#top .sp{flex:1}
+#cur{display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:#1b2130;white-space:nowrap}
+#cur .sw{width:14px;height:14px}
+#wrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+#cvbox{position:relative;line-height:0}
+#glow{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none;mix-blend-mode:screen;filter:blur(7px) brightness(1.5) saturate(1.3);opacity:.9;border-radius:6px}
+#cv{image-rendering:pixelated;border:1px solid var(--line);border-radius:6px;touch-action:none;cursor:crosshair;background:#000;display:block}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#info{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);max-width:96%;padding:3px 10px;border-radius:5px;background:#000a;color:#cfd5e2;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+button.b,a.b,select{text-decoration:none;background:#1b2130;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:6px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+button.b:hover{border-color:#3d4a66}
+button.b.on{border-color:var(--acc);background:#1b3452}
+button.menu{background:#1b3452;border-color:var(--acc);font-weight:600;padding:7px 14px}
+label.c{display:flex;align-items:center;gap:5px;color:var(--dim);font-size:13px;white-space:nowrap}
+input[type=range]{width:90px}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(350px,92vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px #0008;
+ transform:translateX(105%);transition:transform .22s ease;overflow-y:auto;overscroll-behavior:contain;z-index:10;padding:0 12px 20px}
+#drawer.open{transform:none}
+.dh{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;justify-content:space-between;padding:10px 0 8px;border-bottom:1px solid var(--line);z-index:1}
+.grp h3,.dset h3{font-size:12px;color:var(--dim);margin:12px 0 5px;font-weight:600}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.it{display:flex;align-items:center;gap:5px;padding:6px;border:1px solid var(--line);border-radius:5px;background:#1b2130;color:var(--text);cursor:pointer;font-size:12px;text-align:left;line-height:1.15}
+.it:hover{border-color:#3d4a66}
+.it.sel{border-color:var(--acc);background:#1b3452}
+.sw{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #0006}
+.dset .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+#desc{margin-top:10px;padding:8px;border-radius:6px;background:#0f141d;border:1px solid var(--line);min-height:54px;font-size:13px;line-height:1.5}
+#desc b{color:#fff}
+details{margin-top:12px;font-size:13px;line-height:1.55}
+summary{cursor:pointer;color:var(--acc)}
+details ul{padding-left:18px}
+details li{margin:3px 0}
+#top>*{flex:none}#top .sp{flex:1 1 0;min-width:0}
+@media(max-width:820px){#top h1{display:none}}
+@media(max-width:620px){#top label.c{display:none}#bThermal{font-size:0;padding:6px 9px}#bThermal::first-letter{font-size:14px}}
+@media(max-width:420px){#bPause{font-size:0;padding:6px 9px}#bPause::first-letter{font-size:14px}}
+</style>
+<script src="../../guard.js?v=c17ca70a"></script><script src="../../notice.js?v=c17ca70a"></script></head>
+<body>
+<div id="app">
+  <div id="top">
+    <h1>しぜんばこ</h1>
+    <button class="b" id="bPause">⏸ 一時停止</button>
+    <div id="cur"><span class="sw" id="curSw"></span><span id="curName"></span></div>
+    <label class="c"><span class="t">ブラシ</span> <input type="range" id="rBrush" min="1" max="25" value="4"><span id="vBrush">4</span></label>
+    <button class="b" id="bThermal">🌡 温度表示</button>
+    <div class="sp"></div>
+    <a class="b" href="space.html" style="text-decoration:none">🌌 宇宙モード</a>
+    <button class="b menu" id="bMenu">☰ メニュー</button>
+  </div>
+  <div id="wrap"><div id="cvbox"><canvas id="cv"></canvas><canvas id="glow"></canvas></div><div id="flash"></div><div id="info">マウスを乗せると、そこにある物と温度が表示されます</div></div>
+</div>
+<aside id="drawer">
+  <div class="dh"><b>置くものを選ぶ</b><button class="b" id="bClose">✕ 閉じる</button></div>
+  <div id="pal"></div>
+  <div id="desc"></div>
+  <div class="dset">
+    <h3>設定</h3>
+    <div class="row">
+      <label class="c">気温 <input type="range" id="rAmb" min="-40" max="50" value="20"><span id="vAmb">20°C</span></label>
+    </div>
+    <div class="row">
+      <label class="c">電気の電圧 <select id="sVolt"><option value="12">12V</option><option value="100" selected>100V</option><option value="1000">1000V</option><option value="10000">1万V</option></select></label>
+      <label class="c">速度 <select id="sSpeed"><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option></select></label>
+    </div>
+    <div class="row">
+      <label class="c"><input type="checkbox" id="cOver">上書きして置く</label>
+      <button class="b" id="bSound">🔊 音あり</button>
+    </div>
+    <div class="row">
+      <button class="b" id="bStep">1コマ進める</button>
+      <button class="b" id="bSample">サンプル世界</button>
+      <button class="b" id="bClear">全消去</button>
+    </div>
+  </div>
+  <details open>
+    <summary>ためしてみよう</summary>
+    <ul>
+      <li>池に<b>雷</b>を落とす → 水を伝って電気が広がり、魚が感電する</li>
+      <li>サンプル世界の銅線を<b>銅</b>で海までつなぐ → 海の生き物が感電し、電気分解で水素と酸素の泡が出る。たまったガスに<b>火</b>をつけると…</li>
+      <li><b>人</b>は12Vの電池では感電死しないが、100Vの電気が流れる水では死ぬ</li>
+      <li><b>川魚</b>を海に、<b>海の魚</b>を池に入れると弱って死ぬ（淡水と海水）</li>
+      <li><b>二酸化炭素</b>は空気より重い。くぼ地にためると、そこにいる動物は息ができない</li>
+      <li><b>ウサギ</b>は草を食べて増え、<b>鳥</b>は虫を、<b>カエル</b>はアリを食べる。<b>ミミズ</b>は死がいや灰を土に変える</li>
+      <li>気温を−30°Cにすると、恒温動物（人・ウサギ・鳥）も体温を保てなくなる。冷たい水も危ない</li>
+      <li><b>純水</b>は電気をほとんど通さない。<b>塩水</b>は水道水よりずっとよく通す</li>
+      <li><b>塩水</b>を加熱 → 水だけ蒸発して塩が残る。湯気は冷えると純水の雨になる</li>
+      <li><b>溶岩</b>に水 → 急に冷えて黒曜石に。<b>砂</b>に雷 → 溶けてガラスに</li>
+      <li>燃えている<b>油</b>に水 → 水は沈んで沸騰し、火が飛び散る。<b>二酸化炭素</b>なら消える</li>
+      <li><b>ナトリウム</b>を水に落とす。<b>鉄</b>を塩水に沈めると錆びる</li>
+      <li>石で囲って空気を断つと、<b>木</b>は熱しても燃えない（火薬は燃える）</li>
+    </ul>
+  </details>
+  <p style="color:var(--dim);font-size:12px;line-height:1.5">操作: 左ドラッグで置く / M メニュー / Space 一時停止 / T 温度表示 / [ ] ブラシの大きさ</p>
+</aside>
+<script>
+'use strict';
+const W=320,H=180,N=W*H;
+const AIR=0,SOL=1,POW=2,LIQ=3,GAS=4,LIFE=5;
+const M=[],ID={};
+function def(k,o){o.key=k;o.id=M.length;M.push(o);ID[k]=o.id;}
+
+// ---------- 物質の定義 ----------
+// c:色 v:色ゆらぎ d:密度 k:熱の伝わりやすさ cap:熱容量 r:1マスあたりの電気抵抗(なし=絶縁)
+// hot/cold:[温度, 変化先, 潜熱] ign:発火温度 fuel:燃える時間 burnT:燃焼温度
+def('EMPTY',{n:'空気',st:AIR,c:[0,0,0],d:1.2,k:.05,cap:1});
+def('WALL',{n:'壁',st:SOL,c:[88,90,100],v:6,k:0,hard:1,desc:'絶対に壊れず、熱も電気も通さない。'});
+def('STONE',{n:'石',st:SOL,c:[118,116,110],v:16,d:2600,k:.15,cap:1.5,hot:[1200,'LAVA',40],hard:1,desc:'約1200°Cで溶けて溶岩になる。電気は通さない。'});
+def('OBSIDIAN',{n:'黒曜石',st:SOL,c:[38,30,48],v:10,d:2400,k:.12,cap:1.5,hot:[1200,'LAVA',40],hard:1,desc:'溶岩が水で急に冷やされてできる天然のガラス。'});
+def('GLASS',{n:'ガラス',st:SOL,c:[150,200,215],v:5,d:2500,k:.1,cap:1.2,hot:[1500,'MGLASS',60],hard:1,desc:'電気を通さず、酸にも溶けない。約1500°Cで溶ける。'});
+def('IRON',{n:'鉄',st:SOL,c:[138,144,152],v:8,d:7870,k:.8,cap:1,r:.02,hot:[1538,'MIRON',60],hard:1,desc:'電気と熱をよく通す。水に浸かると錆びる（塩水だと早い）。1538°Cで溶ける。'});
+def('COPPER',{n:'銅',st:SOL,c:[200,112,62],v:8,d:8960,k:1,cap:1,r:.005,hot:[1085,'MCOPPER',60],hard:1,desc:'電気を特によく通す金属。電線に使える。1085°Cで溶ける。'});
+def('WOOD',{n:'木',st:SOL,c:[128,86,48],v:14,d:600,k:.06,cap:1.6,ign:300,fuel:400,burnT:750,ash:.35,desc:'約300°Cで燃え出す。燃えるには空気（酸素）が必要。燃えると灰が残る。'});
+def('ICE',{n:'氷',st:SOL,c:[175,215,245],v:10,d:917,k:.3,cap:2,r:60,tP:-10,hot:[0,'WATER',25],desc:'0°Cで溶ける。塩をかけると溶ける。電気はほとんど通さない。'});
+def('PLANT',{n:'草',st:SOL,c:[58,150,52],v:24,d:700,k:.05,cap:2,ign:260,fuel:50,burnT:650,ash:.3,desc:'水や泥から水を吸って伸びる。二酸化炭素を吸って酸素を出す。'});
+def('BATTERY',{n:'電池 12V',st:SOL,c:[70,72,86],v:4,k:.2,cap:1,r:.001,src:12,hard:1,desc:'12Vの電池。触れている導体（金属や水）に電気を流し続ける。'});
+def('OUTLET',{n:'電源 100V',st:SOL,c:[220,190,60],v:6,k:.2,cap:1,r:.001,src:100,hard:1,desc:'100Vの電源（家のコンセント相当）。水に入れると危険。'});
+def('SAND',{n:'砂',st:POW,c:[214,190,130],v:18,d:1600,k:.1,cap:1.3,hot:[1700,'MGLASS',40],desc:'約1700°Cで溶けてガラスになる。雷が落ちると…'});
+def('DIRT',{n:'土',st:POW,c:[108,76,46],v:16,d:1500,k:.08,cap:1.3,slide:.5,desc:'水を吸うと泥になる。種を植えられる。'});
+def('MUD',{n:'泥',st:POW,c:[78,56,36],v:10,d:1800,k:.2,cap:2,r:3,hot:[100,'DIRT',25],slide:.25,desc:'水を含むので少し電気を通す。100°Cで乾いて土に戻る。'});
+def('SALT',{n:'塩',st:POW,c:[238,238,238],v:10,d:2160,k:.1,cap:1.2,desc:'水に溶けて塩水になる。氷を溶かす。'});
+def('SNOW',{n:'雪',st:POW,c:[236,242,252],v:6,d:300,k:.05,cap:1.5,tP:-5,hot:[0,'WATER',10],slide:.4,desc:'0°Cで溶ける。気温を下げると長持ちする。'});
+def('COAL',{n:'石炭',st:POW,c:[34,33,34],v:10,d:1300,k:.1,cap:1.3,r:40,ign:450,fuel:2500,burnT:1100,smoke:'CO2',ash:.2,slide:.7,desc:'約450°Cで燃え、高温で長く燃え続ける。二酸化炭素を出す。'});
+def('GUNPOWDER',{n:'火薬',st:POW,c:[62,60,66],v:22,d:1700,k:.08,cap:1.2,ign:250,desc:'約250°Cで爆発。中に酸素を含むので空気がなくても燃える。'});
+def('SODIUM',{n:'ナトリウム',st:POW,c:[205,205,195],v:8,d:970,k:.6,cap:1,r:.05,slide:.6,desc:'水より軽い金属。水に触れると激しく反応して水素を出し、爆発する。'});
+def('SEED',{n:'種',st:POW,c:[180,145,80],v:20,d:1100,k:.05,cap:1.2,ign:260,fuel:15,burnT:500,desc:'湿った土や泥の上で芽を出す。'});
+def('ASH',{n:'灰',st:POW,c:[112,110,108],v:16,d:700,k:.05,cap:1.2,slide:.8,desc:'燃えかす。軽いので水に浮く。'});
+def('RUST',{n:'さび',st:POW,c:[150,70,38],v:16,d:5200,k:.1,cap:1.2,desc:'鉄が水と酸素で錆びたもの。電気を通さない。'});
+def('DFISH',{n:'死がい',st:POW,c:[165,155,135],v:10,d:950,k:.2,cap:3,ign:300,fuel:80,burnT:600,ash:.5,desc:'生き物の死がい。水に浮く。燃える。ミミズやアリ、カニが食べて土に還る。'});
+def('WATER',{n:'水',st:LIQ,c:[38,98,214],v:8,d:1000,k:.3,cap:4,r:.6,hot:[100,'STEAM',30],cold:[0,'ICE',30],disp:6,desc:'水道水。ミネラル（イオン）を含むので電気を通す。0°Cで凍り、100°Cで沸騰する。'});
+def('SWATER',{n:'塩水',st:LIQ,c:[34,82,170],v:8,d:1030,k:.3,cap:4,r:.15,hot:[102,'STEAM',30],cold:[-21,'ICE',30],disp:6,desc:'海水。水道水よりずっとよく電気を通す。−21°C近くまで凍らない。沸かすと塩が残る。'});
+def('PWATER',{n:'純水',st:LIQ,c:[110,175,240],v:6,d:1000,k:.3,cap:4,r:12,hot:[100,'STEAM',30],cold:[0,'ICE',30],disp:6,desc:'不純物のない水。電気をほとんど通さない。水蒸気が冷えるとこれになる。'});
+def('OIL',{n:'油',st:LIQ,c:[120,92,28],v:6,d:850,k:.12,cap:2,ign:220,fuel:150,burnT:850,disp:4,desc:'水より軽く浮く。約220°Cで燃える。燃えている油に水をかけると…'});
+def('ACID',{n:'酸',st:LIQ,c:[140,235,60],v:10,d:1100,k:.3,cap:3,r:.2,disp:5,desc:'金属を溶かして水素を出す。生き物や木も溶かす。ガラスは溶かせない。'});
+def('LN2',{n:'液体窒素',st:LIQ,c:[205,232,255],v:6,d:808,k:.2,cap:2,tP:-196,hot:[-196,'N2',40],disp:7,desc:'−196°Cの液体窒素。触れたものを一気に凍らせ、自分は窒素ガスになる。'});
+def('LAVA',{n:'溶岩',st:LIQ,c:[140,36,8],v:12,d:2700,k:.2,cap:4,r:1.5,tP:1250,cold:[900,'STONE',150],visc:.25,disp:2,desc:'約1250°C。900°Cまで冷えると石に。水で急に冷やすと黒曜石になる。'});
+def('MIRON',{n:'溶けた鉄',st:LIQ,c:[150,60,20],v:6,d:7000,k:.6,cap:1,r:.03,tP:1700,cold:[1500,'IRON',40],visc:.5,disp:3,desc:'1700°Cの溶けた鉄。水に触れると水蒸気爆発を起こす。'});
+def('MCOPPER',{n:'溶けた銅',st:LIQ,c:[160,70,30],v:6,d:8000,k:.8,cap:1,r:.01,tP:1250,cold:[1050,'COPPER',40],visc:.5,disp:3,desc:'溶けた銅。冷えると銅に戻る。'});
+def('MGLASS',{n:'溶けたガラス',st:LIQ,c:[160,80,30],v:6,d:2400,k:.1,cap:1.2,tP:1800,cold:[1400,'GLASS',40],visc:.12,disp:1,desc:'ねばねばした溶けたガラス。冷えるとガラスになる。'});
+def('STEAM',{n:'水蒸気',st:GAS,c:[205,212,228],v:10,a:.45,d:.6,k:.05,cap:1,tP:110,cold:[98,'PWATER',15],desc:'冷えると純水（雨）になる。'});
+def('SMOKE',{n:'煙',st:GAS,c:[70,70,72],v:12,a:.6,d:1.0,k:.03,cap:1,desc:'燃えたあとの煙。'});
+def('H2',{n:'水素',st:GAS,c:[220,210,255],v:6,a:.14,d:.09,k:.1,cap:1,ign:500,desc:'いちばん軽い気体。火や火花で爆発的に燃えて水（水蒸気）になる。'});
+def('O2',{n:'酸素',st:GAS,c:[150,190,255],v:6,a:.14,d:1.43,k:.03,cap:1,desc:'火をより激しく燃やす。'});
+def('CH4',{n:'メタン',st:GAS,c:[190,240,200],v:6,a:.16,d:.66,k:.04,cap:1,ign:540,desc:'天然ガス。燃えて二酸化炭素と水蒸気になる。'});
+def('CO2',{n:'二酸化炭素',st:GAS,c:[150,150,165],v:6,a:.22,d:1.98,k:.02,cap:1,desc:'空気より重く下にたまる。火を消す。草が吸って酸素を出す。'});
+def('N2',{n:'窒素',st:GAS,c:[170,180,210],v:6,a:.1,d:1.25,k:.03,cap:1,desc:'燃えない気体。火を消す。'});
+def('FIRE',{n:'火',st:GAS,c:[255,140,30],d:.3,k:.3,cap:1,desc:'周りを熱して燃やす。水で消え、二酸化炭素や窒素に包まれても消える。'});
+def('PLASMA',{n:'雷',st:GAS,c:[235,240,255],d:.2,k:.3,cap:1});
+def('SEAWEED',{n:'海藻',st:SOL,c:[40,120,70],v:20,d:1000,k:.1,cap:3,ign:300,fuel:40,burnT:600,ash:.3,desc:'海水の中で上へ伸び、光合成で酸素の泡を出す。海の魚のえさ。真水では育たない。'});
+// 生き物（体は塩分を含む水なので電気を通す）
+def('HUMAN',{n:'人',st:LIFE,c:[60,100,210],v:10,d:1000,k:.2,cap:3,r:.5,tP:37,desc:'歩き回る。恒温動物（体温37°C）。火や溶岩をよける。水に沈むと息ができない。体が大きいので12Vでは死なないが、30V以上が水などを通って流れると感電死。'});
+def('RABBIT',{n:'ウサギ',st:LIFE,c:[225,220,210],v:8,d:1000,k:.2,cap:3,r:.5,tP:37,desc:'草を食べて増える。食べ物がないと飢える。恒温動物。'});
+def('BIRD',{n:'鳥',st:LIFE,c:[230,70,55],v:12,d:1000,k:.2,cap:3,r:.5,tP:40,desc:'空を飛び回り、アリ・ミミズ・種を食べて増える。恒温動物（体温40°C）。'});
+def('ANT',{n:'アリ',st:LIFE,c:[150,40,25],v:10,d:1000,k:.2,cap:2,r:.5,desc:'壁をよじ登って歩く。種や死がいを食べて増える。水に沈んでも長く耐える。'});
+def('WORM',{n:'ミミズ',st:LIFE,c:[215,125,135],v:10,d:1000,k:.2,cap:3,r:.5,desc:'土や泥の中を進む。死がいや灰を食べて土に変える。土の外に出ると乾いて死ぬ。'});
+def('FROG',{n:'カエル',st:LIFE,c:[70,195,60],v:14,d:1000,k:.2,cap:3,r:.5,desc:'両生類。陸でも水中でも息ができる。ぴょんと跳ねる。アリを食べる。変温動物なので寒さに弱い。'});
+def('FISH',{n:'川魚',st:LIFE,c:[245,140,50],v:16,d:1000,k:.2,cap:3,r:.5,desc:'真水（水・純水）で泳ぐ。海水では生きられない。ミミズやアリを食べて増える。水の外では息ができない。'});
+def('SEAFISH',{n:'海の魚',st:LIFE,c:[250,220,60],v:16,d:1000,k:.2,cap:3,r:.5,desc:'海水（塩水）で泳ぐ。真水では生きられない。海藻を食べて増える。'});
+def('CRAB',{n:'カニ',st:LIFE,c:[225,60,40],v:12,d:1100,k:.2,cap:3,r:.5,desc:'海の底を歩く。しばらくは陸にも上がれる。死がいを食べる。'});
+def('JELLY',{n:'クラゲ',st:LIFE,c:[240,170,230],v:14,d:1000,k:.2,cap:3,r:.5,desc:'海水の中をゆっくりただよう。真水や陸では生きられない。'});
+
+const NT=M.length;
+const ST=new Uint8Array(NT),DEN=new Float32Array(NT),HK=new Float32Array(NT),IC=new Float32Array(NT),RES=new Float32Array(NT),
+IGN=new Float32Array(NT),FUEL=new Int16Array(NT),BURNT=new Float32Array(NT),HOTT=new Float32Array(NT),HOTL=new Float32Array(NT),HOTTO=new Uint8Array(NT),
+COLDT=new Float32Array(NT),COLDL=new Float32Array(NT),COLDTO=new Uint8Array(NT),DISP=new Uint8Array(NT),VISC=new Float32Array(NT),SLIDE=new Float32Array(NT),
+HARD=new Uint8Array(NT),SRC=new Float32Array(NT),CR=new Float32Array(NT),CG=new Float32Array(NT),CB=new Float32Array(NT),VAR=new Float32Array(NT),ALPHA=new Float32Array(NT),
+ASHP=new Float32Array(NT),SMOKET=new Uint8Array(NT);
+for(const m of M){const i=m.id;ST[i]=m.st;DEN[i]=m.d||1000;HK[i]=m.k||0;IC[i]=1/(m.cap||1);RES[i]=m.r===undefined?1e9:m.r;
+ IGN[i]=m.ign||0;FUEL[i]=m.fuel||0;BURNT[i]=m.burnT||700;HOTT[i]=m.hot?m.hot[0]:1e9;HOTL[i]=m.hot?m.hot[2]:1;HOTTO[i]=m.hot?ID[m.hot[1]]:0;
+ COLDT[i]=m.cold?m.cold[0]:-1e9;COLDL[i]=m.cold?m.cold[2]:1;COLDTO[i]=m.cold?ID[m.cold[1]]:0;DISP[i]=m.disp||4;VISC[i]=m.visc||1;SLIDE[i]=m.slide===undefined?1:m.slide;
+ HARD[i]=m.hard||0;SRC[i]=m.src||0;CR[i]=m.c[0];CG[i]=m.c[1];CB[i]=m.c[2];VAR[i]=m.v||0;ALPHA[i]=m.a||1;ASHP[i]=m.ash||0;SMOKET[i]=m.smoke?ID[m.smoke]:ID.SMOKE;}
+const {EMPTY,WALL,STONE,OBSIDIAN,GLASS,IRON,COPPER,WOOD,ICE,PLANT,BATTERY,OUTLET,SAND,DIRT,MUD,SALT,SNOW,COAL,GUNPOWDER,SODIUM,SEED,ASH,RUST,DFISH,
+ WATER,SWATER,PWATER,OIL,ACID,LN2,LAVA,MIRON,MCOPPER,MGLASS,STEAM,SMOKE,H2,O2,CH4,CO2,N2,FIRE,PLASMA,
+ SEAWEED,HUMAN,RABBIT,BIRD,ANT,WORM,FROG,FISH,SEAFISH,CRAB,JELLY}=ID;
+const FL=new Float32Array(NT);FL[GUNPOWDER]=1;FL[OIL]=.3;FL[PLANT]=.15;FL[SEED]=.2;FL[WOOD]=.04;FL[COAL]=.01;FL[DFISH]=.05;
+const WET=new Uint8Array(NT);WET[WATER]=WET[SWATER]=WET[PWATER]=1;
+const ORG=new Uint8Array(NT);for(const t of [WOOD,PLANT,SEED,DFISH,DIRT,ASH,MUD,SEAWEED])ORG[t]=1;
+for(let t=0;t<NT;t++)if(ST[t]===LIFE)ORG[t]=1;
+FL[SEAWEED]=.05;
+
+// ---------- 生き物の性質 ----------
+// hab: 息ができる場所 land=空気 fresh=真水 sea=海水 amph=空気と水 soil=土の中
+// mv: 動き方  warm: 恒温動物  tmin/tmax: 生きられる体温  volt: 死ぬ電圧  breath: 息を止められる長さ
+// eats: 食べるもの  gain: 1回で得る栄養  repro: 増える栄養  starve: 食べないと飢える
+const SPEC=[];
+function spec(k,o){SPEC[ID[k]]=Object.assign({speed:.3,volt:3,breath:300,gain:0,repro:0,en0:1000},o);}
+spec('HUMAN',{hab:'land',mv:'walk',warm:1,tmin:30,tmax:43,volt:30,breath:600,speed:.3});
+spec('RABBIT',{hab:'land',mv:'walk',warm:1,tmin:30,tmax:43,volt:10,breath:400,speed:.45,hop:1,eats:[PLANT,SEED],gain:250,repro:2600,starve:1,en0:1600});
+spec('BIRD',{hab:'land',mv:'fly',warm:1,tmin:32,tmax:45,volt:8,breath:300,speed:.7,eats:[ANT,WORM,SEED],gain:450,repro:4000,starve:1,en0:2600});
+spec('ANT',{hab:'land',mv:'walk',tmin:-8,tmax:50,breath:1500,speed:.5,climb:1,eats:[SEED,DFISH],gain:300,repro:1200});
+spec('WORM',{hab:'soil',mv:'burrow',tmin:-2,tmax:35,breath:1500,speed:.08,eats:[DFISH,ASH],gain:200,repro:1500});
+spec('FROG',{hab:'amph',mv:'walk',tmin:-2,tmax:38,breath:2000,speed:.3,swim:1,hop:1,eats:[ANT,WORM],gain:400,repro:4000,starve:1,en0:2600});
+spec('FISH',{hab:'fresh',mv:'swim',tmin:-1,tmax:35,breath:150,speed:.3,eats:[WORM,ANT],gain:400,repro:2000});
+spec('SEAFISH',{hab:'sea',mv:'swim',tmin:-2.5,tmax:32,breath:150,speed:.35,eats:[SEAWEED],gain:200,repro:2000});
+spec('CRAB',{hab:'sea',mv:'walk',tmin:-2,tmax:38,breath:2000,speed:.25,sink:1,swim:1,eats:[DFISH],gain:300,repro:2500});
+spec('JELLY',{hab:'sea',mv:'swim',tmin:-1,tmax:32,breath:60,speed:.08,volt:3});
+const WARM=new Uint8Array(NT);for(let t=0;t<NT;t++)if(SPEC[t]&&SPEC[t].warm)WARM[t]=1;
+
+// ---------- 世界の状態 ----------
+const type=new Uint8Array(N),T=new Float32Array(N),life=new Int16Array(N),burn=new Uint8Array(N),rv=new Uint8Array(N),aux=new Uint8Array(N),
+ upd=new Uint32Array(N),esh=new Uint8Array(N),ev=new Float32Array(N),en=new Int16Array(N);
+let frame=0,AMB=20;
+const rnd=Math.random;
+const N4=[[1,0],[-1,0],[0,1],[0,-1]];
+const N8=[[1,0],[-1,0],[1,-1],[-1,-1],[1,1],[-1,1],[0,1],[0,-1]];
+function at(x,y){return(x<0||y<0||x>=W||y>=H)?-1:y*W+x;}
+function rn4(x,y){const d=N4[rnd()*4|0];return at(x+d[0],y+d[1]);}
+function rn8(x,y){const d=N8[rnd()*8|0];return at(x+d[0],y+d[1]);}
+function initLife(t){switch(t){case FIRE:return 15+rnd()*25|0;case SMOKE:return 60+rnd()*100|0;case PLASMA:return 3+rnd()*4|0;case PLANT:return 20;case SEAWEED:return 25+rnd()*20|0;
+ default:if(ST[t]===GAS)return 480+rnd()*480|0; // 気体は8〜16秒で空気にまざって消える
+ return SPEC[t]?SPEC[t].breath:0;}}
+function create(i,t,temp){type[i]=t;T[i]=temp!==undefined?temp:(M[t].tP!==undefined?M[t].tP:AMB);burn[i]=0;aux[i]=ST[t]===LIFE?rnd()*8|0:0;rv[i]=rnd()*256|0;upd[i]=frame;life[i]=initLife(t);en[i]=SPEC[t]?SPEC[t].en0:0;}
+function swap(i,j){let a=type[i];type[i]=type[j];type[j]=a;let f=T[i];T[i]=T[j];T[j]=f;a=life[i];life[i]=life[j];life[j]=a;a=en[i];en[i]=en[j];en[j]=a;
+ a=burn[i];burn[i]=burn[j];burn[j]=a;a=rv[i];rv[i]=rv[j];rv[j]=a;a=aux[i];aux[i]=aux[j];aux[j]=a;upd[i]=upd[j]=frame;}
+function clearAll(){type.fill(EMPTY);T.fill(AMB);life.fill(0);burn.fill(0);aux.fill(0);esh.fill(0);for(let i=0;i<N;i++)rv[i]=rnd()*256|0;}
+
+// a が j へ動けるか (dir: 1=下 -1=上 0=横)
+function can(a,j,dir){
+ if(j<0)return false;const b=type[j];if(b===EMPTY)return true;
+ const sa=ST[a],sb=ST[b];
+ if(sb===GAS){if(sa!==GAS)return b!==PLASMA;if(dir>0)return DEN[a]>DEN[b];if(dir<0)return DEN[a]<DEN[b];return rnd()<.3;}
+ if(sb===LIQ){if(sa===GAS)return dir<0;if(dir>0)return DEN[a]>DEN[b];return false;}
+ if(sb===POW){if(sa===LIQ&&dir>0)return DEN[a]>DEN[b];return false;}
+ return false;
+}
+function movePowder(i,x,y,t){
+ let j=at(x,y+1);if(can(t,j,1)){swap(i,j);return;}
+ if(rnd()>SLIDE[t])return;
+ const dx=rnd()<.5?-1:1;
+ j=at(x+dx,y+1);if(can(t,j,1)){swap(i,j);return;}
+ j=at(x-dx,y+1);if(can(t,j,1)){swap(i,j);}
+}
+function moveLiquid(i,x,y,t){
+ if(VISC[t]<1&&rnd()>VISC[t])return;
+ let j=at(x,y+1);if(can(t,j,1)){swap(i,j);return;}
+ const dx=rnd()<.5?-1:1;
+ j=at(x+dx,y+1);if(can(t,j,1)){swap(i,j);return;}
+ j=at(x-dx,y+1);if(can(t,j,1)){swap(i,j);return;}
+ let last=-1;const d=DISP[t];
+ for(let s=1;s<=d;s++){const k=at(x+dx*s,y);if(!can(t,k,0))break;last=k;if(can(t,at(x+dx*s,y+1),1))break;}
+ if(last>=0)swap(i,last);
+}
+function moveGas(i,x,y,t){
+ if(y===0&&t!==FIRE&&rnd()<.02){type[i]=EMPTY;return;}
+ const buoy=(DEN[t]<1.2||(T[i]>150&&t!==CO2))?-1:(DEN[t]>1.35?1:0);
+ const dy=(buoy!==0&&rnd()<.55)?buoy:(rnd()*3|0)-1;
+ const dx=(rnd()*3|0)-1;
+ if(dx===0&&dy===0)return;
+ let j=at(x+dx,y+dy);if(can(t,j,dy)){swap(i,j);return;}
+ const sx=rnd()<.5?-1:1;j=at(x+sx,y);if(can(t,j,0))swap(i,j);
+}
+function hasAir(x,y){for(const d of N4){const j=at(x+d[0],y+d[1]);if(j>=0){const b=type[j];if(b===EMPTY||b===O2||b===FIRE)return true;}}return false;}
+function emptyNb(x,y){const j=at(x+(rnd()*3|0)-1,y-1);if(j>=0&&type[j]===EMPTY)return j;const k=rn4(x,y);return(k>=0&&type[k]===EMPTY)?k:-1;}
+
+// ---------- 状態変化（潜熱つき） ----------
+function phaseHot(i,x,y,t){
+ const th=HOTT[t],ex=T[i]-th;
+ if(rnd()*HOTL[t]>ex){T[i]=th+ex*.5;return false;}
+ let to=HOTTO[t];if(t===SWATER&&rnd()<.2)to=SALT;
+ const nt=to===STEAM?Math.max(T[i],108):T[i];create(i,to,nt);
+ if(t===MUD){const j=emptyNb(x,y);if(j>=0)create(j,STEAM,108);}
+ return true;
+}
+function phaseCold(i,x,y,t){
+ const th=COLDT[t],ex=th-T[i];
+ if(rnd()*COLDL[t]>ex){T[i]=th-ex*.5;return false;}
+ let to=COLDTO[t];
+ if(t===LAVA){for(const d of N8){const j=at(x+d[0],y+d[1]);if(j>=0&&(WET[type[j]]||type[j]===STEAM)){to=OBSIDIAN;break;}}} // 水で急冷→黒曜石
+ create(i,to,T[i]);return true;
+}
+
+// ---------- 燃焼・爆発 ----------
+function burnStep(i,x,y,t){
+ let air=0;
+ for(const d of N4){const j=at(x+d[0],y+d[1]);if(j<0)continue;const b=type[j];
+  if(b===EMPTY)air++;
+  else if(b===O2){air++;T[i]+=60;if(rnd()<.05)type[j]=EMPTY;}
+  else if(WET[b]){
+   if(ST[t]===LIQ){ // 燃える油の下の水は沸騰して飛び散る
+    if(T[j]<100)T[j]+=30;else if(rnd()<.15){create(j,STEAM,200);if(rnd()<.25)explode(x,y,2,250);return true;}
+   }else if(rnd()<.25){burn[i]=0;T[i]=Math.min(T[i],120);if(rnd()<.5)create(j,STEAM,110);return true;}
+  }else if((b===CO2||b===N2)&&rnd()<.3){burn[i]=0;return true;}
+ }
+ if(air===0){if(rnd()<.12)burn[i]=0;return false;} // 酸素がないと消える
+ if(T[i]<BURNT[t])T[i]=BURNT[t];
+ life[i]--;
+ {const j=rn4(x,y);if(j>=0&&IGN[type[j]])T[j]+=30*IC[type[j]];} // となりの燃える物をあぶる
+ if(rnd()<.3){const j=emptyNb(x,y);if(j>=0){create(j,FIRE,BURNT[t]+rnd()*200);}}
+ if(rnd()<.03){const j=emptyNb(x,y);if(j>=0)create(j,SMOKET[t],T[i]*.5);}
+ if(life[i]<=0){create(i,rnd()<ASHP[t]?ASH:EMPTY,T[i]);return true;}
+ return false;
+}
+function combust(i,t){
+ create(i,FIRE,t===H2?2200:1900);life[i]=8+rnd()*8|0;aux[i]=t===H2?STEAM:(rnd()<.5?CO2:STEAM);
+ const x=i%W,y=i/W|0;
+ for(const d of N4){const j=at(x+d[0],y+d[1]);if(j>=0&&type[j]!==WALL)T[j]+=500;}
+ if(rnd()<.04)boom(2);
+}
+function fling(j,cx,cy,dx,dy,r){
+ const len=Math.sqrt(dx*dx+dy*dy)||1,m=r+1+rnd()*r*1.5;
+ const k=at(Math.round(cx+dx/len*m),Math.round(cy+dy/len*m-rnd()*r));
+ if(k>=0&&type[k]===EMPTY)swap(j,k);
+}
+function explode(cx,cy,r,heat){
+ boom(r);const r2=r*r;
+ for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+  const d2=dx*dx+dy*dy;if(d2>r2)continue;const j=at(cx+dx,cy+dy);if(j<0)continue;
+  const b=type[j];if(b===WALL)continue;
+  const f=1-Math.sqrt(d2)/(r+1);
+  if(HARD[b]){T[j]+=heat*f*.3;continue;}
+  T[j]+=heat*f;
+  if(b===EMPTY||ST[b]===GAS){if(b!==FIRE&&rnd()<.7){const tt=T[j];create(j,FIRE,Math.max(tt,900));life[j]=6+rnd()*10|0;}}
+  else if(ST[b]===LIFE)create(j,DFISH,T[j]);
+  else if(ST[b]===POW||ST[b]===LIQ)fling(j,cx,cy,dx,dy,r);
+  else if((b===WOOD||b===PLANT)&&f>.4)create(j,FIRE,1000);
+ }
+}
+
+// ---------- 生き物 ----------
+const pop=new Int32Array(NT),popNext=new Int32Array(NT);const POPMAX=250;
+function isAirT(b){return b===EMPTY||(ST[b]===GAS&&b!==FIRE&&b!==PLASMA);}
+// その生き物が住める（息ができる）物質か
+function medium(sp,b){
+ switch(sp.hab){
+  case 'land':return b===EMPTY||b===O2;
+  case 'fresh':return b===WATER||b===PWATER;
+  case 'sea':return b===SWATER;
+  case 'amph':return b===EMPTY||b===O2||WET[b]===1;
+  case 'soil':return b===DIRT||b===MUD;
+ }return false;
+}
+function breathes(sp,x,y){for(const d of N4){const j=at(x+d[0],y+d[1]);if(j>=0&&medium(sp,type[j]))return true;}return false;}
+function isDanger(j,sp){const b=type[j];
+ return b===FIRE||b===LAVA||b===MIRON||b===MCOPPER||b===MGLASS||b===ACID||b===PLASMA||b===LN2||burn[j]===1||T[j]>55||(sp.warm&&T[j]<-25);}
+function kill(i){create(i,DFISH,T[i]);}
+// 子どもや食べた跡に入る物
+function fillFor(sp){return sp.hab==='fresh'?WATER:sp.hab==='sea'?SWATER:sp.hab==='soil'?DIRT:EMPTY;}
+function creatureStep(i,x,y,t){
+ const sp=SPEC[t];
+ if(sp.warm)T[i]+=((t===BIRD?40:37)-T[i])*.15; // 恒温動物は体温を保とうとする
+ if(T[i]>sp.tmax||T[i]<sp.tmin){kill(i);return;}
+ const ok=breathes(sp,x,y);
+ if(ok){life[i]+=6;if(life[i]>sp.breath)life[i]=sp.breath;}
+ else if(--life[i]<=0){kill(i);return;}
+ const j=rn8(x,y);
+ if(j>=0){const b=type[j];
+  if(b===ACID&&rnd()<.2){kill(i);return;}
+  if(sp.eats&&rnd()<.15&&sp.eats.indexOf(b)>=0){
+   create(j,b===SEAWEED?SWATER:fillFor(sp),T[j]);
+   en[i]=Math.min(30000,en[i]+sp.gain);
+   if(sp.repro&&en[i]>=sp.repro&&pop[t]<POPMAX){
+    const k=rn8(x,y);if(k>=0&&(type[k]===EMPTY||medium(sp,type[k]))&&type[k]!==t){create(k,t,T[i]);en[i]>>=1;en[k]=en[i];}
+   }
+  }
+ }
+ if(sp.starve&&(frame&3)===0&&--en[i]<=0){kill(i);return;}
+ switch(sp.mv){
+  case 'walk':walkStep(i,x,y,t,sp);break;
+  case 'swim':swimStep(i,x,y,t,sp,ok);break;
+  case 'fly':flyStep(i,x,y,t,sp);break;
+  case 'burrow':burrowStep(i,x,y,t,sp);break;
+ }
+}
+function solidAt(j){if(j<0)return true;const s=ST[type[j]];return s===SOL||s===POW;}
+function walkStep(i,x,y,t,sp){
+ const bj=at(x,y+1),bt=bj<0?WALL:type[bj];
+ const clinging=sp.climb&&(solidAt(at(x-1,y))||solidAt(at(x+1,y)));
+ if(bj>=0&&isAirT(bt)&&!clinging){swap(i,bj);return;}             // 落ちる
+ if(bj>=0&&ST[bt]===LIQ&&sp.sink){if(rnd()<.5)swap(i,bj);return;}  // カニは沈む
+ const uj=at(x,y-1),ut=uj<0?WALL:type[uj];
+ const inLiq=ST[bt]===LIQ||ST[ut]===LIQ;
+ if(!sp.sink&&uj>=0&&ST[ut]===LIQ){if(rnd()<.4)swap(i,uj);return;} // 水面へ浮かぶ
+ if(rnd()>sp.speed)return;
+ if(rnd()<.008){aux[i]^=1;return;}
+ const dx=(aux[i]&1)?1:-1;
+ if(sp.hop&&!inLiq&&rnd()<.06){const h=at(x+dx,y-2);if(h>=0&&isAirT(ut)&&isAirT(type[h])&&isAirT(type[at(x+dx,y-1)])){swap(i,h);return;}}
+ const sj=at(x+dx,y);if(sj<0){aux[i]^=1;return;}
+ if(isDanger(sj,sp)){aux[i]^=1;return;}
+ const st=type[sj];
+ if(isAirT(st)||(ST[st]===LIQ&&(sp.swim||sp.sink||inLiq))){
+  if(!sp.swim&&!sp.sink&&!inLiq&&isAirT(st)){const bs=at(x+dx,y+1);if(bs>=0&&ST[type[bs]]===LIQ){aux[i]^=1;return;}} // 陸の動物は水に入らない
+  swap(i,sj);return;
+ }
+ const us=at(x+dx,y-1);
+ if(us>=0&&uj>=0){const ust=type[us];
+  if((isAirT(ust)||(ST[ust]===LIQ&&(sp.sink||inLiq)))&&!isDanger(us,sp)&&(isAirT(ut)||ST[ut]===LIQ)){swap(i,us);return;}} // 1段のぼる
+ if(sp.climb&&uj>=0&&isAirT(ut)){swap(i,uj);return;} // 壁をよじ登る
+ aux[i]^=1;
+}
+function swimStep(i,x,y,t,sp,ok){
+ if(!ok){ // 住めない場所: 落ちる・はねる
+  const bj=at(x,y+1);if(bj>=0&&(isAirT(type[bj])||(ST[type[bj]]===LIQ&&!medium(sp,type[bj])&&rnd()<.3))){swap(i,bj);return;}
+  if(rnd()<.05){const k=at(x+(rnd()<.5?-1:1),y-1);if(k>=0&&type[k]===EMPTY)swap(i,k);}
+  return;}
+ if(rnd()>sp.speed)return;
+ if(rnd()<.06)aux[i]=rnd()*8|0;
+ const d=N8[aux[i]&7],j=at(x+d[0],y+d[1]);
+ if(j>=0&&medium(sp,type[j])&&!isDanger(j,sp))swap(i,j);else aux[i]=rnd()*8|0;
+}
+const FLYDIR=[0,1,0,1,2,3,4,5,7,6];
+function flyStep(i,x,y,t,sp){
+ if(rnd()>sp.speed)return;
+ if(rnd()<.05)aux[i]=FLYDIR[rnd()*FLYDIR.length|0];
+ const d=N8[aux[i]&7],j=at(x+d[0],y+d[1]);
+ if(j>=0&&isAirT(type[j])&&!isDanger(j,sp))swap(i,j);
+ else{const u=at(x,y-1);if(u>=0&&ST[type[u]]===LIQ){swap(i,u);return;}aux[i]=FLYDIR[rnd()*FLYDIR.length|0];}
+}
+function burrowStep(i,x,y,t,sp){
+ const bj=at(x,y+1);if(bj>=0&&(isAirT(type[bj])||ST[type[bj]]===LIQ)){swap(i,bj);return;}
+ if(rnd()>sp.speed)return;
+ const j=rn4(x,y);if(j>=0&&(type[j]===DIRT||type[j]===MUD))swap(i,j);
+}
+function seaweedStep(i,x,y){
+ const j=rn8(x,y);if(j<0)return;const b=type[j];
+ if(b===SWATER){
+  if(life[i]>0&&rnd()<.01&&(j<i-1||rnd()<.1)){create(j,SEAWEED,T[i]);life[j]=life[i]-1;life[i]=0;}
+  else if(rnd()<.0006)create(j,O2,T[j]); // 光合成の泡
+ }else if(b===CO2&&rnd()<.1)create(j,O2,T[j]);
+}
+function plantStep(i,x,y){
+ const j=rn8(x,y);if(j<0)return;const b=type[j];
+ if((WET[b]||b===MUD)&&life[i]<200&&rnd()<.08){life[i]+=40;if(WET[b]&&rnd()<.25)create(j,EMPTY,T[j]);}
+ else if(b===CO2&&rnd()<.1)create(j,O2,T[j]);
+ else if(b===PLANT&&life[j]<life[i]-2){const s=(life[i]-life[j])>>1;life[i]-=s;life[j]+=s;}
+ else if(b===EMPTY&&life[i]>12&&rnd()<.03&&(j<i-1||rnd()<.25)){create(j,PLANT,T[i]);life[j]=life[i]>>1;life[i]-=life[j];}
+}
+function fireStep(i,x,y){
+ life[i]--;
+ const minT=350+life[i]*30;if(T[i]<minT)T[i]=minT;
+ const j=rn4(x,y);
+ if(j>=0){const b=type[j];
+  if(WET[b]){T[j]+=25;create(i,rnd()<.5?STEAM:EMPTY,110);return;}
+  if(b===CO2||b===N2)life[i]-=4;
+  else if(b===O2){T[i]+=200;life[i]+=2;if(rnd()<.3)create(j,EMPTY,T[j]);}
+  else if(b===LN2){create(i,N2,-150);return;}
+  else if(b!==EMPTY&&b!==WALL&&ST[b]!==GAS){T[j]+=70*IC[b]; // 炎が触れているものを直接あぶる
+   if(FL[b]&&rnd()<FL[b]&&T[j]<IGN[b])T[j]=IGN[b];} // 炎が直接ふれると着火（燃えやすさで確率が違う）
+ }
+ if(life[i]<=0){const p=aux[i],tt=T[i];if(p)create(i,p,Math.max(tt,110));else create(i,rnd()<.3?SMOKE:EMPTY,tt);return;}
+ if(rnd()<.6)moveGas(i,x,y,FIRE);
+}
+
+// ---------- 1マスの更新 ----------
+const srcs=[];
+function update(i,x,y,t){
+ if(ST[t]===LIFE){popNext[t]++;creatureStep(i,x,y,t);return;}
+ if(T[i]>HOTT[t]){if(phaseHot(i,x,y,t))return;}
+ else if(T[i]<COLDT[t]){if(phaseCold(i,x,y,t))return;}
+ if(IGN[t]&&!burn[i]&&T[i]>=IGN[t]){
+  if(t===GUNPOWDER){create(i,FIRE,1500);explode(x,y,4,1200);return;}
+  if(t===H2||t===CH4){combust(i,t);return;}
+  if(hasAir(x,y)){burn[i]=1;life[i]=FUEL[t];}
+ }
+ if(burn[i]){if(burnStep(i,x,y,t))return;}
+ let j,b;
+ switch(t){
+  case WATER:case PWATER:
+   j=rn4(x,y);if(j>=0){b=type[j];
+    if(b===SALT&&rnd()<.05){type[i]=SWATER;create(j,EMPTY,T[j]);}
+    else if(b===DIRT&&rnd()<.01){create(j,MUD,T[j]);if(rnd()<.5){create(i,EMPTY,T[i]);return;}}
+    else if(t===PWATER&&(b===WATER||b===SWATER)&&rnd()<.02)type[i]=WATER;}
+   if(rnd()<.02)rv[i]=rnd()*256|0;break;
+  case SWATER:
+   j=rn4(x,y);if(j>=0&&(type[j]===WATER||type[j]===PWATER)&&rnd()<.1){type[i]=type[j];type[j]=SWATER;}
+   if(rnd()<.02)rv[i]=rnd()*256|0;break;
+  case SALT:
+   j=rn4(x,y);if(j>=0&&(type[j]===ICE||type[j]===SNOW)&&T[j]>-21&&rnd()<.05){create(j,SWATER,Math.min(T[j],-1));if(rnd()<.4){create(i,EMPTY,T[i]);return;}}
+   break;
+  case ACID:
+   j=rn4(x,y);if(j>=0){b=type[j];
+    if((b===IRON||b===COPPER||b===RUST||b===SODIUM)&&rnd()<.05){create(j,b===RUST?EMPTY:H2,T[j]+30);T[i]+=20;if(rnd()<.3){create(i,SWATER,T[i]);return;}}
+    else if((b===STONE||b===OBSIDIAN)&&rnd()<.004){create(j,CO2,T[j]);if(rnd()<.3){create(i,SWATER,T[i]);return;}}
+    else if(ORG[b]&&rnd()<.06){create(j,EMPTY,T[j]+10);if(rnd()<.1){create(i,WATER,T[i]);return;}}}
+   break;
+  case LAVA:
+   j=rn4(x,y);if(j>=0){b=type[j];
+    if(WET[b]){create(i,OBSIDIAN,700);create(j,STEAM,130);return;}
+    if(b===ICE||b===SNOW)create(j,WATER,60);}
+   break;
+  case MIRON:case MCOPPER:
+   j=rn4(x,y);if(j>=0&&WET[type[j]]){create(j,STEAM,250);if(rnd()<.08)explode(x,y,3,400);}
+   break;
+  case SODIUM:
+   j=rn4(x,y);if(j>=0&&WET[type[j]]){create(j,H2,300);create(i,FIRE,1200);if(rnd()<.6)explode(x,y,3,700);return;}
+   break;
+  case IRON:
+   j=rn4(x,y);if(j>=0){b=type[j];if(WET[b]&&rnd()<(b===SWATER?.002:.0003)){create(i,RUST,T[i]);return;}}
+   return;
+  case SEED:
+   j=at(x,y+1);if(j>=0&&(type[j]===DIRT||type[j]===MUD)){
+    let wet=type[j]===MUD;if(!wet){const k=rn8(x,y);wet=k>=0&&(WET[type[k]]||type[k]===MUD);}
+    if(wet&&rnd()<.05){create(i,PLANT,T[i]);life[i]=40;return;}}
+   break;
+  case PLANT:plantStep(i,x,y);return;
+  case SEAWEED:seaweedStep(i,x,y);return;
+  case FIRE:fireStep(i,x,y);return;
+  case PLASMA:
+   if(T[i]<3000)T[i]=3000;
+   j=rn4(x,y);if(j>=0&&(type[j]===H2||type[j]===CH4))combust(j,type[j]);
+   if(--life[i]<=0)type[i]=EMPTY;
+   return;
+  case SMOKE:case STEAM:case O2:case CO2:case N2:if(--life[i]<=0){type[i]=EMPTY;return;}break;
+  case H2:case CH4:
+   if(--life[i]<=0){type[i]=EMPTY;return;}
+   j=rn4(x,y);if(j>=0){b=type[j];if(b===FIRE||b===PLASMA||burn[j]){combust(i,t);return;}}
+   break;
+  case BATTERY:case OUTLET:srcs.push(i);return;
+ }
+ switch(ST[t]){case POW:movePowder(i,x,y,t);break;case LIQ:moveLiquid(i,x,y,t);break;case GAS:moveGas(i,x,y,t);break;}
+}
+
+// ---------- 電気（抵抗で電圧が下がりながら導体を伝わる） ----------
+const vst=new Uint32Array(N),volt=new Float32Array(N),Q=new Int32Array(N*2),vis=new Int32Array(N);let vstamp=0;
+function runElec(si,sv,pulse){
+ if(!si.length)return;vstamp++;const QL=Q.length;let qh=0,qt=0,nv=0;
+ const push=j=>{const n=(qt+1)%QL;if(n!==qh){Q[qt]=j;qt=n;}};
+ for(let k=0;k<si.length;k++){const i=si[k],V=sv[k];if(RES[type[i]]>=1e8)continue;
+  if(vst[i]!==vstamp){vst[i]=vstamp;volt[i]=V;vis[nv++]=i;push(i);}else if(V>volt[i]){volt[i]=V;push(i);}}
+ let ops=0;
+ const nb=(j,v)=>{const r=RES[type[j]];if(r>=1e8)return;const nvv=v-r-.001;if(nvv<=.5)return;
+  if(vst[j]!==vstamp){vst[j]=vstamp;volt[j]=nvv;vis[nv++]=j;push(j);}else if(nvv>volt[j]+.3){volt[j]=nvv;push(j);}};
+ while(qh!==qt&&ops<400000){ops++;const i=Q[qh];qh=(qh+1)%QL;const v=volt[i],x=i%W;
+  if(x<W-1)nb(i+1,v);if(x>0)nb(i-1,v);if(i+W<N)nb(i+W,v);if(i>=W)nb(i-W,v);}
+ for(let k=0;k<nv;k++){
+  const i=vis[k],v=volt[i],t=type[i];esh[i]=pulse?10:3;ev[i]=v;
+  const r=Math.min(RES[t],3);
+  T[i]+=pulse?Math.min(v*.0004*r,250):.01*Math.min(v,500)*r; // ジュール熱
+  if(ST[t]===LIFE){if(v>SPEC[t].volt){create(i,DFISH,T[i]);esh[i]=24;}} // 感電
+  else if(WET[t]&&!pulse){if(rnd()<Math.min(.004,.00025*v))create(i,rnd()<.667?H2:O2,T[i]);} // 電気分解 H2:O2=2:1
+  if(v>40&&rnd()<.05){const x=i%W,y=i/W|0;const j=rn4(x,y);if(j>=0){const b=type[j];if(IGN[b]&&(ST[b]===GAS||b===GUNPOWDER))T[j]+=700;}} // 火花
+ }
+}
+
+// ---------- 雷 ----------
+let flash=0;
+function lightning(tx){
+ let x=tx,y=0;const path=[];
+ while(y<H){const i=y*W+x,b=type[i];if(b!==EMPTY&&ST[b]!==GAS)break;path.push(i);y++;x+=(rnd()*3|0)-1;if(x<0)x=0;if(x>=W)x=W-1;}
+ const main=path.length;
+ for(let n=0;n<3&&main>12;n++){const p=path[rnd()*main*.7|0];let bx=p%W,by=p/W|0;const dir=rnd()<.5?-1:1;
+  for(let s=0,L=15+rnd()*25;s<L;s++){by++;bx+=rnd()<.6?dir:0;const k=at(bx,by);if(k<0||type[k]!==EMPTY)break;path.push(k);}}
+ for(const i of path){if(type[i]===EMPTY)create(i,PLASMA,4000);else{T[i]+=3000;esh[i]=10;}}
+ if(y<H){const si=[],sv=[];
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const d=Math.sqrt(dx*dx+dy*dy);if(d>2.5)continue;const j=at(x+dx,y+dy);if(j<0||type[j]===WALL)continue;
+   T[j]+=2800*(1-d/3.5);if(RES[type[j]]<1e8){si.push(j);sv.push(30000);}}
+  runElec(si,sv,true);}
+ flash=1;thunder();
+}
+
+// ---------- 熱（伝導・空気の対流） ----------
+function heatPass(){
+ for(let y=0;y<H;y++){const row=y*W;
+  for(let x=0;x<W;x++){const i=row+x,a=type[i],ka=HK[a];
+   if(a===EMPTY){T[i]+=(AMB-T[i])*.04;
+    if(y>0&&type[i-W]===EMPTY&&T[i]>T[i-W]+3&&rnd()<.4){const f=T[i];T[i]=T[i-W];T[i-W]=f;}}
+   else if(ST[a]===GAS&&a!==FIRE&&a!==PLASMA)T[i]+=(AMB-T[i])*.002;
+   if(ka===0)continue;
+   const ga=a*NT;
+   if(x<W-1){const b=type[i+1],gk=G[ga+b];if(gk!==0){const f=(T[i+1]-T[i])*gk;T[i]+=f*IC[a];T[i+1]-=f*IC[b];}}
+   if(y<H-1){const b=type[i+W],gk=G[ga+b];if(gk!==0){const f=(T[i+W]-T[i])*gk;T[i]+=f*IC[a];T[i+W]-=f*IC[b];}}
+   const tt=T[i];if(tt<-273.15)T[i]=-273.15;else if(tt>9000)T[i]=9000;
+  }}
+ for(let i=0;i<N;i++)if(esh[i])esh[i]--;
+}
+// 2つの物質のあいだの熱の伝わりやすさ（調和平均）
+const G=new Float32Array(NT*NT);
+for(let a=0;a<NT;a++)for(let b=0;b<NT;b++){const ka=HK[a],kb=HK[b];G[a*NT+b]=(ka&&kb)?ka*kb/(ka+kb)*.4:0;}
+
+let zapI=[];
+function step(){
+ frame++;srcs.length=0;pop.set(popNext);popNext.fill(0);
+ for(let y=H-1;y>=0;y--){const ltr=(frame+y)&1,row=y*W;
+  for(let k=0;k<W;k++){const x=ltr?k:W-1-k,i=row+x,t=type[i];
+   if(t===EMPTY||t===WALL||upd[i]===frame)continue;update(i,x,y,t);}}
+ const si=[],sv=[];
+ for(const i of srcs){si.push(i);sv.push(SRC[type[i]]);}
+ const zv=+sVolt.value;for(const i of zapI){si.push(i);sv.push(zv);}zapI=[];
+ runElec(si,sv,false);
+ heatPass();
+}
+
+// ---------- 描画 ----------
+const cv=document.getElementById('cv');cv.width=W;cv.height=H;
+const ctx=cv.getContext('2d');const img=ctx.createImageData(W,H);const D=img.data;
+const BGR=new Float32Array(H),BGG=new Float32Array(H),BGB=new Float32Array(H);
+for(let y=0;y<H;y++){const f=y/H;BGR[y]=10+f*8;BGG[y]=14+f*10;BGB[y]=26+f*8;}
+const HSTOPS=[[-200,70,0,150],[-40,30,50,255],[0,0,190,255],[20,22,32,44],[50,0,170,70],[100,235,225,0],[400,255,120,0],[1000,255,25,0],[2500,255,255,255]];
+const HC=[0,0,0];
+function heatCol(t){let a=HSTOPS[0];if(t<=a[0]){HC[0]=a[1];HC[1]=a[2];HC[2]=a[3];return;}
+ for(let k=1;k<HSTOPS.length;k++){const b=HSTOPS[k];if(t<=b[0]){const f=(t-a[0])/(b[0]-a[0]);HC[0]=a[1]+(b[1]-a[1])*f;HC[1]=a[2]+(b[2]-a[2])*f;HC[2]=a[3]+(b[3]-a[3])*f;return;}a=b;}
+ HC[0]=255;HC[1]=255;HC[2]=255;}
+let thermal=false,mx=-1,my=-1;
+const glowCv=document.getElementById('glow');glowCv.width=W;glowCv.height=H;const gctx=glowCv.getContext('2d');const gimg=gctx.createImageData(W,H),GD=gimg.data;
+function render(){
+ for(let i=0,p=0;i<N;i++,p+=4){
+  const t=type[i];let r,g,b;
+  if(thermal){heatCol(T[i]);r=HC[0];g=HC[1];b=HC[2];if(t===EMPTY){r*=.4;g*=.4;b*=.4;}else if(t===WALL){r=g=b=60;}}
+  else if(t===EMPTY){const y=(i/W)|0;r=BGR[y];g=BGG[y];b=BGB[y];const tt=T[i];
+   if(tt>200){const a=Math.min((tt-200)/1500,.3);r+=(255-r)*a;g+=(120-g)*a;b+=(30-b)*a;}}
+  else{
+   const vv=(rv[i]-128)/128*VAR[t];r=CR[t]+vv;g=CG[t]+vv;b=CB[t]+vv;
+   if(t===FIRE){const l=life[i],q=(rv[i]+frame*13)&63;
+    if(aux[i]===STEAM){r=140+q;g=170+l*2;b=255;}else{r=255;g=Math.min(255,70+l*6+q);b=Math.min(200,l*2+(q>>1));}}
+   else if(t===PLASMA){r=230;g=238;b=255;}
+   else if(ST[t]===GAS){const a=ALPHA[t]*Math.min(1,life[i]/120),y=(i/W)|0;r=BGR[y]+(r-BGR[y])*a;g=BGG[y]+(g-BGG[y])*a;b=BGB[y]+(b-BGB[y])*a;}
+   if(burn[i]){const f=.35+((rv[i]+frame*7)&31)/64;r+=(255-r)*f;g+=(110-g)*f;b*=(1-f);}
+   const tt=T[i];
+   if(tt>450&&ST[t]!==GAS){const a=Math.min(1,(tt-450)/600);const gg=Math.min(255,Math.max(0,(tt-650)*.25)),bb=Math.max(0,Math.min(255,(tt-1400)*.2));
+    r+=(255-r)*a;g+=(gg-g)*a;b+=(bb-b)*a;}
+   if(t===HUMAN&&i>=W){const u=type[i-W];if(ST[u]!==SOL&&ST[u]!==POW&&ST[u]!==LIFE){const q=p-W*4;D[q]=240;D[q+1]=200;D[q+2]=160;}} // 頭
+   else if(t===BIRD&&((frame>>3)+rv[i])&1){r=180;g=40;b=30;} // はばたき
+  }
+  if(esh[i]){const f=Math.min(1,esh[i]/5)*(.35+rnd()*.65);r+=(215-r)*f;g+=(240-g)*f;b+=(255-b)*f;}
+  D[p]=r;D[p+1]=g;D[p+2]=b;D[p+3]=255;
+  // 光るもの（火・溶岩・電気・高温）だけを光のにじみ用に描く
+  if(!thermal&&(t===FIRE||t===PLASMA||esh[i]||burn[i]||(T[i]>600&&t!==EMPTY&&ST[t]!==GAS))){GD[p]=r;GD[p+1]=g;GD[p+2]=b;}else{GD[p]=GD[p+1]=GD[p+2]=0;}
+  GD[p+3]=255;
+ }
+ ctx.putImageData(img,0,0);gctx.putImageData(gimg,0,0);
+ if(mx>=0&&sel!=='bolt'){ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=.5;ctx.beginPath();ctx.arc(mx+.5,my+.5,Math.max(.7,brush-1+.5),0,Math.PI*2);ctx.stroke();}
+ if(flash>0){flashEl.style.opacity=flash*.55;flash-=.2;if(flash<=0)flashEl.style.opacity=0;}
+}
+
+// ---------- 音 ----------
+let AC=null,noiseBuf=null,muted=false,lastBoom=-99;
+function ensureAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
+function noise(dur,freq,vol){if(!AC||muted)return;
+ if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=rnd()*2-1;}
+ const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=freq;
+ const g=AC.createGain();const t=AC.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ s.connect(f).connect(g).connect(AC.destination);s.start(t);s.stop(t+dur);}
+function boom(r){if(frame-lastBoom<6)return;lastBoom=frame;noise(.3+r*.08,300+r*80,Math.min(.5,.1+r*.06));}
+function thunder(){noise(.15,5000,.35);setTimeout(()=>noise(2.4,260,.8),140);}
+
+// ---------- UI ----------
+const flashEl=document.getElementById('flash');
+const sVolt=document.getElementById('sVolt'),sSpeed=document.getElementById('sSpeed'),cOver=document.getElementById('cOver');
+const TOOLS={erase:['消しゴム',[60,60,70],'何でも消して空気に戻す。'],heat:['加熱',[255,90,40],'ブラシの中を加熱する。何度でも上がる。'],
+ cool:['冷却',[80,170,255],'ブラシの中を冷やす（−273°Cまで）。'],zap:['電気',[200,235,255],'触れた導体（金属・水・魚など）に電気を流す。電圧は上で選べる。抵抗で電圧が下がりながら伝わる。'],
+ bolt:['雷',[255,255,160],'クリックした場所の真上から雷を落とす。落ちた先が導体なら電気が広がる。']};
+const GROUPS=[['道具',['erase','heat','cool','zap','bolt']],['固体',['STONE','WOOD','IRON','COPPER','GLASS','ICE','OBSIDIAN','WALL']],
+ ['粉',['SAND','DIRT','MUD','SALT','SNOW','COAL','GUNPOWDER','SODIUM','SEED','ASH','RUST']],
+ ['液体',['WATER','SWATER','PWATER','OIL','ACID','LAVA','MIRON','MCOPPER','MGLASS','LN2']],
+ ['気体',['STEAM','SMOKE','H2','O2','CH4','CO2','N2']],['火・電気',['FIRE','BATTERY','OUTLET']],
+ ['陸の生き物',['HUMAN','RABBIT','BIRD','ANT','WORM','FROG']],['水の生き物',['FISH','SEAFISH','CRAB','JELLY']],['植物など',['PLANT','SEED','SEAWEED','DFISH']]];
+let sel=WATER,brush=4;
+const pal=document.getElementById('pal'),descEl=document.getElementById('desc');
+const btns=[];
+for(const [gname,list] of GROUPS){
+ const g=document.createElement('div');g.className='grp';g.innerHTML='<h3>'+gname+'</h3>';const box=document.createElement('div');box.className='items';
+ for(const key of list){const tool=TOOLS[key];const val=tool?key:ID[key];const name=tool?tool[0]:M[val].n;const c=tool?tool[1]:M[val].c;
+  const b=document.createElement('button');b.className='it';b.innerHTML='<span class="sw" style="background:rgb('+c.join(',')+')"></span>'+name;
+  b.onclick=()=>select(val);b._v=val;btns.push(b);box.appendChild(b);}
+ g.appendChild(box);pal.appendChild(g);}
+const drawer=document.getElementById('drawer'),curSw=document.getElementById('curSw'),curName=document.getElementById('curName');
+function setMenu(open){drawer.classList.toggle('open',open);}
+document.getElementById('bMenu').onclick=()=>setMenu(!drawer.classList.contains('open'));
+document.getElementById('bClose').onclick=()=>setMenu(false);
+function select(v,close){sel=v;for(const b of btns)b.classList.toggle('sel',b._v===v);
+ const tool=TOOLS[v];const name=tool?tool[0]:M[v].n,c=tool?tool[1]:M[v].c;
+ descEl.innerHTML='<b>'+name+'</b><br>'+(tool?tool[2]:(M[v].desc||''));
+ curSw.style.background='rgb('+c.join(',')+')';curName.textContent=name;
+ if(close)setTimeout(()=>setMenu(false),180);}
+for(const b of btns)b.onclick=()=>select(b._v,true);
+select(WATER);
+
+const rBrush=document.getElementById('rBrush'),vBrush=document.getElementById('vBrush');
+function setBrush(n){brush=Math.max(1,Math.min(25,n));rBrush.value=brush;vBrush.textContent=brush;}
+rBrush.oninput=()=>setBrush(+rBrush.value);
+const rAmb=document.getElementById('rAmb'),vAmb=document.getElementById('vAmb');
+rAmb.oninput=()=>{AMB=+rAmb.value;vAmb.textContent=AMB+'°C';};
+let paused=false;const bPause=document.getElementById('bPause');
+function togglePause(){paused=!paused;bPause.textContent=paused?'▶ 再開':'⏸ 一時停止';bPause.classList.toggle('on',paused);}
+bPause.onclick=togglePause;
+document.getElementById('bStep').onclick=()=>{if(!paused)togglePause();step();};
+const bThermal=document.getElementById('bThermal');
+function toggleThermal(){thermal=!thermal;bThermal.classList.toggle('on',thermal);}
+bThermal.onclick=toggleThermal;
+document.getElementById('bClear').onclick=clearAll;
+document.getElementById('bSample').onclick=sampleWorld;
+const bSound=document.getElementById('bSound');bSound.onclick=()=>{muted=!muted;bSound.textContent=muted?'🔇 音なし':'🔊 音あり';};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+ if(e.key==='m'||e.key==='M')setMenu(!drawer.classList.contains('open'));else if(e.key==='Escape')setMenu(false);
+ else if(e.code==='Space'){e.preventDefault();togglePause();}else if(e.key==='t'||e.key==='T')toggleThermal();
+ else if(e.key==='[')setBrush(brush-1);else if(e.key===']')setBrush(brush+1);});
+
+function applyBrush(cx,cy){
+ const r=brush-1,tool=sel;
+ for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+  if(dx*dx+dy*dy>r*r+r)continue;const j=at(cx+dx,cy+dy);if(j<0)continue;const b=type[j];
+  if(tool==='erase'){if(b!==EMPTY)create(j,EMPTY,AMB);}
+  else if(tool==='heat'){if(b!==WALL)T[j]=Math.min(T[j]+8,6000);}
+  else if(tool==='cool'){if(b!==WALL)T[j]=Math.max(T[j]-8,-273.15);}
+  else if(tool==='zap'){if(RES[b]<1e8)zapI.push(j);else if(rnd()<.06)esh[j]=2;}
+  else if(typeof tool==='number'){const m=tool;
+   const sp=SPEC[m];
+   const p=ST[m]===SOL?(m===SEAWEED?.08:1):sp?(r===0?1:.015):m===SEED?.08:ST[m]===GAS?.35:.5;if(rnd()>p)continue;
+   const ok=cOver.checked?b!==m:(b===EMPTY||(ST[b]===GAS&&ST[m]!==GAS&&b!==FIRE)||(sp&&b!==m&&(medium(sp,b)||(sp.sink&&WET[b])))||(m===SEAWEED&&b===SWATER));
+   if(ok)create(j,m);}
+ }
+}
+let down=false,lx=0,ly=0;
+function cellPos(e){const r=cv.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*W),Math.floor((e.clientY-r.top)/r.height*H)];}
+cv.addEventListener('pointerdown',e=>{ensureAudio();if(drawer.classList.contains('open')){setMenu(false);return;}cv.setPointerCapture(e.pointerId);const[x,y]=cellPos(e);mx=x;my=y;
+ if(sel==='bolt'){lightning(Math.max(0,Math.min(W-1,x)));return;}down=true;lx=x;ly=y;applyBrush(x,y);});
+cv.addEventListener('pointermove',e=>{const[x,y]=cellPos(e);mx=x;my=y;
+ if(down){const dx=x-lx,dy=y-ly,n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/Math.max(1,brush/2));
+  for(let s=1;s<=n;s++)applyBrush(Math.round(lx+dx*s/n),Math.round(ly+dy*s/n));lx=x;ly=y;}});
+const up=()=>{down=false;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{mx=-1;});
+
+const infoEl=document.getElementById('info');
+function updateInfo(){
+ if(mx<0||my<0||mx>=W||my>=H)return;const i=my*W+mx,t=type[i];
+ let s=M[t].n+'　'+T[i].toFixed(1)+'°C';
+ if(burn[i])s+='　🔥燃焼中';if(esh[i]&&ev[i]>0)s+='　⚡通電 '+(ev[i]>=100?Math.round(ev[i]):ev[i].toFixed(1))+'V';
+ if(ST[t]===LIFE){const sp=SPEC[t];s+=breathes(sp,mx,my)?'　元気':'　息ができない！（'+Math.round(life[i]/sp.breath*100)+'%）';
+  if(sp.starve)s+=en[i]<300?'　おなかがぺこぺこ':'';}
+ infoEl.textContent=s+'　｜　('+mx+', '+my+')';
+}
+
+function fitCanvas(){const wrap=document.getElementById('wrap');const r=wrap.getBoundingClientRect();
+ const aw=r.width||innerWidth-16,ah=(r.height>40?r.height:innerHeight-60);const s=Math.max(1,Math.min(aw/W,ah/H));
+ cv.style.width=Math.floor(W*s)+'px';cv.style.height=Math.floor(H*s)+'px';}
+addEventListener('resize',fitCanvas);
+
+// ---------- サンプル世界 ----------
+function sampleWorld(){
+ AMB=20;rAmb.value=20;vAmb.textContent='20°C';clearAll();
+ const g=x=>Math.round(H-42+Math.sin(x*.045)*3+Math.sin(x*.13+1)*2);const L=H-42;
+ for(let x=0;x<W;x++){const gx=g(x);for(let y=gx;y<H;y++)create(y*W+x,y>gx+12+(x*7)%3?STONE:DIRT);}
+ const pond=(x0,x1,depth,liq,fish)=>{
+  for(let x=x0;x<=Math.min(x1,W-1);x++){const dep=Math.round(depth*Math.sin(Math.PI*(x-x0)/(x1-x0)));if(dep<=0)continue;const gx=g(x);
+   for(let y=Math.min(gx,L);y<L;y++)create(y*W+x,EMPTY);for(let y=L;y<gx+dep;y++)create(y*W+x,liq);}
+  const xe=Math.min(x1,W-1);
+  for(let n=0,tries=0;n<fish&&tries<2000;tries++){const x=x0+5+(rnd()*(xe-x0-10)|0),y=L+2+(rnd()*12|0),i=y*W+x;if(type[i]===liq){create(i,liq===SWATER?SEAFISH:FISH);n++;}}
+ };
+ pond(18,125,24,WATER,10);pond(246,W+40,22,SWATER,6);
+ // 木
+ const tx=168,tg=g(tx);
+ for(let y=tg-26;y<tg;y++)for(let x=tx-1;x<=tx+1;x++)create(y*W+x,WOOD);
+ for(let dy=-10;dy<=10;dy++)for(let dx=-12;dx<=12;dx++){if(dx*dx/144+dy*dy/100>1||rnd()<.15)continue;const i=at(tx+dx,tg-30+dy);if(i>=0&&type[i]===EMPTY){create(i,PLANT);life[i]=80;}}
+ // 砂山
+ for(let x=132;x<=156;x++){const h=12-Math.abs(x-144);for(let y=g(x)-h;y<g(x);y++)if(type[y*W+x]===EMPTY)create(y*W+x,SAND);}
+ // 電池と銅線（海の手前で途切れている）
+ const bx=206,bg=g(bx);
+ for(let y=bg-5;y<bg;y++)for(let x=bx;x<=bx+3;x++)create(y*W+x,BATTERY);
+ const wy=bg-24;
+ for(let y=wy;y<bg-5;y++)create(y*W+bx+1,COPPER);
+ for(let x=bx+1;x<=254;x++)create(wy*W+x,COPPER);
+ for(let y=wy;y<L-4;y++)create(y*W+254,COPPER);
+ // 生き物
+ const onGround=(t,x)=>{const gx=Math.min(g(x),H-1);for(let y=gx-1;y>0;y--){const i=y*W+x;if(type[i]===EMPTY){if(ST[type[i+W]]!==LIQ)create(i,t);return;}}};
+ for(let x=128;x<240;x++)if(rnd()<.35){const i=at(x,g(x)-1);if(i>=0&&type[i]===EMPTY){create(i,PLANT);life[i]=30;}} // 草むら
+ for(const x of [8,150,190,232])onGround(HUMAN,x);
+ for(const x of [138,160,178,222])onGround(RABBIT,x);
+ for(const x of [130,145,185,200,215,228])onGround(ANT,x);
+ for(const x of [10,128,236])onGround(FROG,x);
+ for(let n=0;n<5;n++){const x=40+rnd()*220|0,y=20+rnd()*40|0;create(y*W+x,BIRD);}
+ for(let n=0;n<10;n++){const x=130+rnd()*110|0,y=g(x)+3+(rnd()*7|0),i=at(x,y);if(i>=0&&type[i]===DIRT)create(i,WORM);}
+ // 海: カニ・クラゲ・海藻
+ for(const x of [262,280,300,312]){for(let y=H-1;y>L;y--){const i=y*W+x;if(type[i]===SWATER){create(i,CRAB);break;}}}
+ for(const x of [270,295]){const i=(L+4)*W+x;if(type[i]===SWATER)create(i,JELLY);}
+ for(const x of [258,268,276,288,298,306,316]){for(let y=H-1;y>L;y--){const i=y*W+x;if(type[i]===SWATER){create(i,SEAWEED);life[i]=10+rnd()*8|0;break;}}}
+}
+
+// ---------- ループ ----------
+let infoTick=0;
+function loop(){
+ if(down&&sel!=='bolt'&&mx>=0)applyBrush(mx,my);
+ if(!paused){const n=+sSpeed.value;for(let s=0;s<n;s++)step();}
+ else if(zapI.length){zapI=[];}
+ render();
+ if(++infoTick%5===0)updateInfo();
+ requestAnimationFrame(loop);
+}
+sampleWorld();fitCanvas();requestAnimationFrame(()=>{fitCanvas();loop();});
+</script>
+</body>
+</html>

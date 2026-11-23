@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>しぜんばこ 宇宙モード</title>
+<style>
+:root{--bg:#05070c;--panel:#131824;--line:#283042;--text:#e6e9f0;--dim:#8a93a6;--acc:#4fb3ff;--warn:#ffb347;--bad:#ff6b6b;--good:#6bd68a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif;font-size:14px}
+#top{position:fixed;top:0;left:0;right:0;height:48px;display:flex;gap:8px;align-items:center;padding:0 8px;background:#0a0d15ee;border-bottom:1px solid var(--line);z-index:5}
+#top>*{flex:none}#top .sp{flex:1 1 0;min-width:0}
+#top h1{font-size:16px;margin:0 4px;white-space:nowrap}
+a.b,button.b,select{background:#1b2130;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:6px 10px;font-size:13px;cursor:pointer;text-decoration:none;white-space:nowrap}
+button.b:hover,a.b:hover{border-color:#3d4a66}
+button.b.on{border-color:var(--acc);background:#1b3452}
+button.menu{background:#1b3452;border-color:var(--acc);font-weight:600}
+button.big{width:100%;padding:9px;font-size:14px;margin-top:6px}
+button.red{background:#4a1d22;border-color:#a33}
+.seg{display:flex}.seg .b:first-child{border-radius:5px 0 0 5px}.seg .b:last-child{border-radius:0 5px 5px 0;margin-left:-1px}
+#clock{color:var(--dim);font-variant-numeric:tabular-nums;font-size:13px}
+label.c{display:flex;align-items:center;gap:5px;color:var(--dim);font-size:13px;white-space:nowrap}
+#stage{position:fixed;top:48px;left:0;right:0;bottom:0}
+#gl{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-150%);font-size:12px;color:#dfe6f5;text-shadow:0 0 4px #000,0 0 2px #000;white-space:nowrap}
+.lbl.sel{color:#ffd77a;font-weight:700}
+#hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:6px 14px;border-radius:6px;background:#000b;border:1px solid var(--acc);display:none;font-size:14px}
+#panel{position:fixed;left:8px;top:56px;bottom:8px;width:min(330px,88vw);background:#0d1220e8;border:1px solid var(--line);border-radius:8px;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px;z-index:4;font-size:13px;line-height:1.5}
+#panel.hide{display:none}
+#panel h2{font-size:14px;margin:4px 0 6px}
+#panel h3{font-size:12px;color:var(--dim);margin:12px 0 4px}
+table.st{width:100%;border-collapse:collapse}
+table.st td{padding:2px 0;border-bottom:1px solid #1d2433;vertical-align:top}
+table.st td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ul.eff{padding-left:0;margin:4px 0;list-style:none}
+ul.eff li{margin:3px 0;padding:4px 7px;border-radius:5px;background:#151c2c;border-left:3px solid var(--good)}
+ul.eff li.w{border-left-color:var(--warn)}ul.eff li.b{border-left-color:var(--bad)}
+#log div{padding:5px 7px;margin:4px 0;border-radius:5px;background:#151c2c;font-size:12.5px}
+#log div b{color:#fff}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(360px,92vw);background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px #0008;
+ transform:translateX(105%);transition:transform .22s ease;overflow-y:auto;overscroll-behavior:contain;z-index:10;padding:0 12px 24px}
+#drawer.open{transform:none}
+.dh{position:sticky;top:0;background:var(--panel);display:flex;align-items:center;justify-content:space-between;padding:10px 0 8px;border-bottom:1px solid var(--line);z-index:1}
+.sec{border-bottom:1px solid var(--line);padding:6px 0 12px}
+.sec h3{font-size:14px;margin:10px 0 6px}
+.row{margin:8px 0}
+.row .lab{display:flex;justify-content:space-between;color:var(--dim);font-size:12.5px;margin-bottom:2px}
+.row .lab b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.row input[type=range]{width:100%}
+.row select{width:100%}
+.note{color:var(--dim);font-size:12px;line-height:1.5;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.chips button{font-size:12px;padding:4px 7px}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;margin:5px 0}
+#replay{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:none;align-items:center;gap:12px;padding:8px 14px;border-radius:8px;background:#000c;border:1px solid #ff5a5a;z-index:3;font-size:15px}
+#replay .rec{color:#ff6b6b;font-weight:700;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+#stage::before,#stage::after{content:'';position:absolute;left:0;right:0;height:0;background:#000;z-index:2;transition:height .4s;pointer-events:none}
+#stage::before{top:0}#stage::after{bottom:0}
+#stage.cine::before,#stage.cine::after{height:9%}
+@media(max-width:760px){#top h1,#clock{display:none}}
+@media(max-width:560px){#top label.c{display:none}}
+</style>
+<script src="../../guard.js?v=c17ca70a"></script><script src="../../notice.js?v=c17ca70a"></script></head>
+<body>
+<div id="top">
+  <a class="b" href="index.html">← 地上モード</a>
+  <h1>🌌 宇宙モード</h1>
+  <div class="seg"><button class="b on" id="vSys">☀ 太陽系</button><button class="b" id="vEarth">🌍 地球</button></div>
+  <label class="c">速さ <select id="sSpeed">
+    <option value="0">停止</option><option value="0.0417">1時間/秒</option><option value="0.125">3時間/秒</option><option value="1">1日/秒</option>
+    <option value="10" selected>10日/秒</option><option value="100">100日/秒</option><option value="365.25">1年/秒</option><option value="3652.5">10年/秒</option></select></label>
+  <span id="clock"></span>
+  <div class="sp"></div>
+  <button class="b" id="bPanel">📋 地球の状態</button>
+  <button class="b menu" id="bMenu">☰ メニュー</button>
+</div>
+<div id="stage"><canvas id="gl"></canvas><div id="labels"></div><div id="hint"></div>
+  <div id="replay"><span class="rec">🎬 スロー再生</span><span id="rpText"></span><button class="b" id="bSkip">スキップ ▶</button></div></div>
+<div id="panel">
+  <h2>🌍 地球の状態</h2>
+  <table class="st" id="stTable"></table>
+  <h3>生き物・人への影響</h3>
+  <ul class="eff" id="effList"></ul>
+  <div id="selInfo"></div>
+  <h3>できごとの記録</h3>
+  <div id="log"></div>
+</div>
+<aside id="drawer">
+  <div class="dh"><b>実験メニュー</b><button class="b" id="bClose">✕ 閉じる</button></div>
+
+  <div class="sec">
+    <h3>🪐 天体（質量・距離）</h3>
+    <div class="row"><select id="selBody"></select></div>
+    <div class="row"><div class="lab">質量 <b id="vMass"></b></div><input type="range" id="rMass" min="-3" max="7.5" step="0.01" value="0"></div>
+    <div class="chips" id="massChips"></div>
+    <div class="note" id="stageInfo"></div>
+    <button class="b big" id="bAge">⏩ この星の時間を寿命の最後まで進める</button>
+    <div class="row" id="distRow"><div class="lab">太陽からの距離 <b id="vDist"></b></div><input type="range" id="rDist" min="-1" max="1.8" step="0.005" value="0"></div>
+    <button class="b big" id="bCircle">この天体を今の距離の円軌道に置き直す</button>
+    <label class="chk"><input type="checkbox" id="cSlow" checked>とんでもない速さで飛ばされた瞬間を、自動でスロー再生する</label>
+    <p class="note">重力は全部の天体どうしで本当に計算しています。質量を変えると公転の速さや軌道の形が変わり、ぶつかったり、太陽系から飛び出したりします。</p>
+    <p class="note">重さで天体の種類が変わります：木星の13倍で褐色矮星、80倍で核融合が始まり恒星に。恒星は燃料を使い切ると、太陽の8倍未満なら赤色巨星→白色矮星、8倍以上なら超新星爆発→中性子星、20倍以上ならブラックホールになります。恒星の寿命は本物の100万分の1に縮めています。</p>
+  </div>
+
+  <div class="sec">
+    <h3>🌠 よその天体を通過させる</h3>
+    <div class="row"><select id="sVisitor"><option value="star">放浪する恒星（太陽と同じ重さ）</option><option value="red">赤色矮星（太陽の0.2倍）</option><option value="bh">さまようブラックホール（太陽の10倍）</option><option value="planet">放浪惑星（木星サイズ）</option></select></div>
+    <div class="row"><div class="lab">中心からどれだけ離れて通るか <b id="vVisB"></b></div><input type="range" id="rVisB" min="0.5" max="60" step="0.5" value="8"></div>
+    <div class="row"><div class="lab">速さ <b id="vVisV"></b></div><input type="range" id="rVisV" min="2" max="80" step="1" value="15"></div>
+    <button class="b big" id="bVisitor">🌠 通過させる</button>
+    <p class="note">近くを重い天体が通ると、惑星の軌道が乱され、はじき飛ばされることがあります。速さは100日/秒くらいにすると見やすいです。</p>
+  </div>
+
+  <div class="sec">
+    <h3>🌡 地球の気候</h3>
+    <div class="row"><div class="lab">二酸化炭素 <b id="vCO2"></b></div><input type="range" id="rCO2" min="1" max="6" step="0.01"></div>
+    <div class="row"><div class="lab">気温を直接変える <b id="vForce"></b></div><input type="range" id="rForce" min="-60" max="120" step="1" value="0"></div>
+    <div class="row"><div class="lab">地球の磁場 <b id="vMag"></b></div><input type="range" id="rMag" min="0" max="300" step="5" value="100"></div>
+    <button class="b big" id="bEquil">⏩ 気候が落ち着くまで早送り（200年）</button>
+    <p class="note">気温は海があるのですぐには変わりません（数年かけて追いつきます）。氷が増えると太陽の光を反射してさらに寒くなる、という「氷のフィードバック」も入っています。一度全球凍結すると、なかなか元に戻りません。</p>
+  </div>
+
+  <div class="sec">
+    <h3>🛡 オゾン層</h3>
+    <div class="row"><div class="lab">オゾンの量 <b id="vOz"></b></div><input type="range" id="rOz" min="0" max="600" step="5" value="300"></div>
+    <div class="row"><div class="lab">オゾンホールの緯度 <b id="vHLat"></b></div><input type="range" id="rHLat" min="-90" max="90" step="1" value="-80"></div>
+    <div class="row"><div class="lab">オゾンホールの経度 <b id="vHLon"></b></div><input type="range" id="rHLon" min="-180" max="180" step="1" value="0"></div>
+    <div class="row"><div class="lab">オゾンホールの大きさ <b id="vHSize"></b></div><input type="range" id="rHSize" min="0" max="90" step="1" value="20"></div>
+    <div class="row"><div class="lab">オゾンホールの深さ <b id="vHDepth"></b></div><input type="range" id="rHDepth" min="0" max="100" step="1" value="60"></div>
+    <label class="chk"><input type="checkbox" id="cOz" checked>オゾン層を表示（地球ビュー）</label>
+    <label class="chk"><input type="checkbox" id="cMagV" checked>磁力線を表示（地球ビュー）</label>
+  </div>
+
+  <div class="sec">
+    <h3>☄ 隕石</h3>
+    <div class="chips" id="metPresets"></div>
+    <div class="row"><div class="lab">直径 <b id="vMetD"></b></div><input type="range" id="rMetD" min="0" max="6.85" step="0.01" value="4"></div>
+    <div class="row"><div class="lab">種類</div><select id="sMetT"><option value="ice">氷（彗星）1000 kg/m³</option><option value="stone" selected>岩石 3000 kg/m³</option><option value="iron">鉄 7800 kg/m³</option></select></div>
+    <div class="row"><div class="lab">速さ <b id="vMetV"></b></div><input type="range" id="rMetV" min="11" max="72" step="1" value="20"></div>
+    <div class="row"><div class="lab">落ちる角度 <b id="vMetA"></b></div><input type="range" id="rMetA" min="10" max="90" step="1" value="45"></div>
+    <button class="b big" id="bAim">🎯 地球をクリックして落とす</button>
+    <button class="b big" id="bRandom">ランダムな場所に落とす</button>
+  </div>
+
+  <div class="sec">
+    <h3>☀ 太陽フレア</h3>
+    <div class="row"><select id="sFlare">
+      <option value="0.1">M1（よくある中規模）</option><option value="1">X1（大きい）</option><option value="10">X10（とても大きい）</option>
+      <option value="45" selected>X45（1859年キャリントン級）</option><option value="1000">X1000（スーパーフレア）</option><option value="100000">X10万（極端なスーパーフレア）</option></select></div>
+    <label class="chk"><input type="checkbox" id="cAim" checked>コロナ質量放出（CME）を地球に向ける</label>
+    <button class="b big" id="bFlare">💥 フレアを起こす</button>
+    <p class="note">フレアのX線は光の速さで約8分で届き、昼側の無線通信を止めます。磁気をおびたプラズマの雲（CME）は1〜3日かけて届き、磁気嵐・オーロラ・停電などを起こします。地球の磁場を弱くすると被害が大きくなります。</p>
+  </div>
+
+  <div class="sec">
+    <button class="b big red" id="bReset">↺ 全部最初に戻す</button>
+  </div>
+</aside>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+// =============== 定数 ===============
+const G=2.959122e-4;            // AU^3 / (太陽質量 * 日^2)
+const AU_KM=1.495978707e8, MSUN=1.989e30, SIGMA=5.670e-8, S0=1361;
+const ME_KG=5.972e24;
+const $=id=>document.getElementById(id);
+
+// =============== 天体 ===============
+const DEF=[
+ {key:'sun',n:'太陽',m:1,R:696000,color:0xffd27a},
+ {key:'mercury',n:'水星',m:1.660e-7,R:2440,a:.387,alb:.068,gh:0,color:0x9a8f86,ang:1.2},
+ {key:'venus',n:'金星',m:2.447e-6,R:6052,a:.723,alb:.77,gh:505,color:0xe8cf9a,ang:2.8},
+ {key:'earth',n:'地球',m:3.003e-6,R:6371,a:1,alb:.306,gh:33,color:0x3a78d8,ang:0},
+ {key:'moon',n:'月',m:3.694e-8,R:1737,parent:'earth',ad:.00257,alb:.11,gh:0,color:0xbbbbbb,ang:.5},
+ {key:'mars',n:'火星',m:3.227e-7,R:3390,a:1.524,alb:.25,gh:5,color:0xc1532f,ang:4.1},
+ {key:'jupiter',n:'木星',m:9.545e-4,R:69911,a:5.203,alb:.343,gh:0,color:0xd9b38c,ang:5.2},
+ {key:'saturn',n:'土星',m:2.858e-4,R:58232,a:9.537,alb:.342,gh:0,color:0xe6d3a3,ang:.9,ring:1},
+ {key:'uranus',n:'天王星',m:4.366e-5,R:25362,a:19.19,alb:.30,gh:0,color:0x9fdde6,ang:3.5},
+ {key:'neptune',n:'海王星',m:5.151e-5,R:24622,a:30.07,alb:.29,gh:0,color:0x4a6fe0,ang:2.2},
+ {key:'visitor',n:'放浪星',m:1,R:696000,color:0xffd27a,rogue:1},
+];
+// stage: planet=惑星 bd=褐色矮星 ms=恒星 giant=赤色巨星 wd=白色矮星 ns=中性子星 bh=ブラックホール
+function freshBody(d){return {...d,m0:d.m,mult:1,extra:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,ax:0,ay:0,az:0,alive:!d.rogue,
+ stage:(d.key==='sun'||d.rogue)?'ms':'planet',age:d.key==='sun'?4600:0,sAge:0,mi:d.m,esc:false};}
+const B=DEF.map(freshBody);
+const BK={};for(const b of B)BK[b.key]=b;
+const SUN=BK.sun,EARTH=BK.earth,MOON=BK.moon,VIS=BK.visitor;
+function massOf(b){return b.m0*b.mult+b.extra;}
+function setMass(b,M){if(M>=b.extra)b.mult=(M-b.extra)/b.m0;else{b.extra=M;b.mult=0;}}
+const RSUN=696000,MJUP=9.545e-4;
+// 恒星の寿命（ゲーム内の年）。本物の寿命（約100億年×質量^-2.5）を100万分の1に縮めています
+const LIFE=M=>Math.max(.3,1e4*Math.pow(Math.max(M,.075),-2.5));
+const wdMass=Mi=>Math.min(1.35,.5+.1*Mi);
+const STAGE_N={planet:'惑星',bd:'褐色矮星',ms:'恒星',giant:'赤色巨星',wd:'白色矮星',ns:'中性子星',bh:'ブラックホール'};
+function stageName(b){if(b.stage==='giant'&&b.mi>=8)return '赤色超巨星';if(b.stage==='planet'&&b.parent)return '衛星';return STAGE_N[b.stage];}
+function lumOf(b){if(!b.alive)return 0;const M=massOf(b);
+ switch(b.stage){
+  case 'ms':{const L=M<.43?.23*Math.pow(M,2.3):M<55?Math.pow(M,3.5):32000*M;return L*(b===SUN?1+C.lumBoost:1);}
+  case 'giant':return Math.max(Math.pow(b.mi,3.5),2000*Math.pow(b.mi,1.2));
+  case 'wd':return .003;case 'bd':return 2e-5;default:return 0;}}
+function radiusKm(b){const M=massOf(b);
+ switch(b.stage){
+  case 'ms':return RSUN*Math.pow(M,M<1?.8:.6);
+  case 'giant':return RSUN*Math.min(1500,200*Math.sqrt(b.mi)*(b.mi>=8?2.5:1))*Math.min(1,.2+b.sAge/(.03*LIFE(b.mi)));
+  case 'wd':return 7000/Math.cbrt(Math.max(M,.1));
+  case 'ns':return 12;
+  case 'bh':return 2.95*M;
+  case 'bd':return 70000;
+  default:return b.R*Math.pow(Math.min(Math.max(M/b.m0,1e-6),1e4),.27);}}
+// その天体をいちばん強く引っぱっている天体（まわりを回っている相手）
+function primaryOf(b){let p=null,pm=-1;for(const o of B){if(!o.alive||o===b||o.parent===b.key)continue;
+ const d=Math.hypot(o.x-b.x,o.y-b.y,o.z-b.z)+1e-9;const f=massOf(o)/(d*d);if(f>pm){pm=f;p=o;}}return p||SUN;}
+let CEN=SUN; // 表示の中心（いちばん重い天体。通過中の天体は除く）
+function updateCenter(){let p=null,pm=-1;for(const o of B){if(o.alive&&o!==VIS&&massOf(o)>pm){pm=massOf(o);p=o;}}CEN=p||(VIS.alive?VIS:SUN);}
+function fmtM(M){return M>=100?Math.round(M).toLocaleString():M>=.01?M.toPrecision(3):M.toExponential(2).replace('e-','×10^-');}
+function circularize(b,r,ang){
+ // いちばん重い天体のまわりの円軌道に置く（衛星は親のまわり）
+ const p=b.parent&&BK[b.parent].alive?BK[b.parent]:primaryOf(b);
+ const v=Math.sqrt(G*(massOf(p)+massOf(b))/r);
+ b.x=p.x+r*Math.cos(ang);b.y=p.y;b.z=p.z+r*Math.sin(ang);b.vx=p.vx-v*Math.sin(ang);b.vy=p.vy;b.vz=p.vz+v*Math.cos(ang);
+ for(const s of B)if(s.parent===b.key&&s.alive)circularize(s,s.ad,s.ang);
+}
+function zeroMomentum(){let px=0,py=0,pz=0,mt=0;for(const b of B){if(!b.alive)continue;const m=massOf(b);px+=m*b.vx;py+=m*b.vy;pz+=m*b.vz;mt+=m;}
+ for(const b of B){if(!b.alive)continue;b.vx-=px/mt;b.vy-=py/mt;b.vz-=pz/mt;}}
+function initOrbits(){
+ SUN.x=SUN.y=SUN.z=SUN.vx=SUN.vy=SUN.vz=0;
+ for(const b of B){if(b===SUN||b.parent||!b.alive)continue;circularize(b,b.a,b.ang);}
+ zeroMomentum();updateCenter();
+}
+function accel(){
+ for(const b of B){b.ax=b.ay=b.az=0;}
+ for(let i=0;i<B.length;i++){const a=B[i];if(!a.alive)continue;const ma=massOf(a);
+  for(let j=i+1;j<B.length;j++){const b=B[j];if(!b.alive)continue;const mb=massOf(b);
+   const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;const r2=dx*dx+dy*dy+dz*dz+1e-14;const inv=G/(r2*Math.sqrt(r2));
+   a.ax+=mb*dx*inv;a.ay+=mb*dy*inv;a.az+=mb*dz*inv;b.ax-=ma*dx*inv;b.ay-=ma*dy*inv;b.az-=ma*dz*inv;}}
+}
+// 近くを回る天体ほど細かく計算する（重い天体のそばでも軌道がくずれないように）
+function maxDt(){let m=.05;
+ for(let i=0;i<B.length;i++){const a=B[i];if(!a.alive)continue;for(let j=i+1;j<B.length;j++){const b=B[j];if(!b.alive)continue;
+  const r=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);const t=.015*Math.sqrt(r*r*r/(G*(massOf(a)+massOf(b))));if(t<m)m=t;}}
+ return Math.max(m,1e-7);}
+function physStep(dt){
+ for(const b of B){if(!b.alive)continue;b.vx+=b.ax*dt*.5;b.vy+=b.ay*dt*.5;b.vz+=b.az*dt*.5;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;}
+ accel();
+ for(const b of B){if(!b.alive)continue;b.vx+=b.ax*dt*.5;b.vy+=b.ay*dt*.5;b.vz+=b.az*dt*.5;}
+ // 衝突・飲み込み・潮汐破壊
+ for(let i=0;i<B.length;i++){const a=B[i];if(!a.alive)continue;for(let j=i+1;j<B.length;j++){const b=B[j];if(!b.alive||!a.alive)continue;
+  const d=Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)*AU_KM;
+  if(d<radiusKm(a)+radiusKm(b)){merge(a,b,'hit');continue;}
+  const big=massOf(a)>=massOf(b)?a:b,small=big===a?b:a;
+  if((big.stage==='bh'||big.stage==='ns')&&small.stage!=='bh'){const rt=radiusKm(small)*Math.cbrt(massOf(big)/Math.max(massOf(small),1e-12));if(d<rt)merge(a,b,'tidal');}}}
+}
+function merge(a,b,why){
+ const big=massOf(a)>=massOf(b)?a:b,small=big===a?b:a;const mb=massOf(big),ms=massOf(small);const mt=mb+ms;
+ const vrel=Math.hypot(a.vx-b.vx,a.vy-b.vy,a.vz-b.vz)*AU_KM/86400;
+ big.vx=(big.vx*mb+small.vx*ms)/mt;big.vy=(big.vy*mb+small.vy*ms)/mt;big.vz=(big.vz*mb+small.vz*ms)/mt;
+ big.extra+=ms;small.alive=false;
+ const E=.5*ms*MSUN*Math.pow(vrel*1000,2);
+ if(why==='tidal')log(`<b>🌀 ${small.n}は${big.n}（${stageName(big)}）に近づきすぎ、強い潮汐力で細長く引き裂かれて吸い込まれました。</b>`);
+ else if(big.stage==='bh')log(`<b>⚫ ${small.n}がブラックホール（${big.n}）に吸い込まれました。</b> ブラックホールは太陽の${fmtM(massOf(big))}倍になりました。`);
+ else if(['ms','giant','wd','ns','bd'].includes(big.stage)&&small.stage==='planet')log(`<b>${small.n}は${big.n}に飲み込まれました。</b>`);
+ else log(`<b>衝突！</b> ${small.n}が${big.n}にぶつかって合体しました（衝突速度 ${vrel.toFixed(1)} km/s、エネルギー ${fmtE(E)}）。`);
+ if(small===EARTH){earthGone=true;log('<b>地球は消滅しました。</b>');destroyEarth();}
+ if(big===EARTH&&E>1e26){const r=globalImpactEffects(E);C.molten=Math.max(C.molten,r.molten);}
+ refreshBodySelect();
+}
+
+// =============== 恒星の一生 ===============
+function updateStars(years){
+ if(years<=0)return;
+ for(const b of B){if(!b.alive)continue;const M=massOf(b);
+  switch(b.stage){
+   case 'planet':case 'bd':
+    if(M>=.075){b.stage='ms';b.age=0;b.mi=M;log(`<b>✨ ${b.n}の中心で水素の核融合が始まり、恒星になりました。</b>（太陽の${fmtM(M)}倍。木星の約80倍の重さを超えると、中心が熱くなって星として光りはじめます）`);}
+    else if(M>=.0124&&b.stage==='planet'&&!b.parent){b.stage='bd';log(`${b.n}は褐色矮星になりました。木星の13倍以上の重さで少しだけ核融合が起きる、「星になりそこねた天体」です。`);}
+    else if(M<.0124&&b.stage==='bd')b.stage='planet';
+    break;
+   case 'ms':
+    if(M<.075){b.stage=M>=.0124?'bd':'planet';log(`${b.n}は軽くなりすぎて核融合が止まりました。`);break;}
+    b.mi=M;b.age+=years;
+    if(b.age>=LIFE(M)){b.stage='giant';b.sAge=0;b.mi=M;
+     log(M<8?`<b>🔴 ${b.n}が中心の水素を使い切り、赤色巨星になりました。</b> 大きくふくらみ、外側のガスを宇宙へ流して軽くなっていきます。近くの惑星は飲み込まれるかもしれません。`
+      :`<b>🔴 ${b.n}が燃料を使い切り、赤色超巨星になりました。</b> 重い星なので、まもなく超新星爆発を起こします。`);}
+    break;
+   case 'giant':{b.sAge+=years;const dur=.1*LIFE(b.mi);
+    if(b.mi<8){const target=wdMass(b.mi);setMass(b,b.mi+(target-b.mi)*Math.min(1,b.sAge/dur));
+     if(b.sAge>=dur){b.stage='wd';setMass(b,target);startShell(b,0,300);
+      log(`<b>⚪ ${b.n}は外側のガスを吹き飛ばして（惑星状星雲）、白色矮星になりました。</b> 地球ほどの大きさに太陽の${target.toFixed(2)}倍の重さがつまった、ゆっくり冷えていく星です。`);}}
+    else if(b.sAge>=dur*.3)supernova(b,false);
+    break;}
+   case 'wd':if(M>1.44)supernova(b,true);break;
+   case 'ns':if(M>2.2){b.stage='bh';log(`<b>⚫ 中性子星の${b.n}が重くなりすぎて（太陽の約2.2倍）自分の重力でつぶれ、ブラックホールになりました。</b>`);}break;
+  }}
+}
+const SN={active:false,x:0,y:0,z:0,r:0,v:0,E:0,hit:null,flash:0,dirs:[]};
+function startShell(b,E,vkm){
+ SN.active=true;SN.x=b.x;SN.y=b.y;SN.z=b.z;SN.r=.002;SN.v=vkm*86400/AU_KM;SN.E=E;SN.hit=new Set([b]);SN.flash=E>0?1:.4;SN.nebula=E===0;
+ SN.dirs=[];for(let i=0;i<900;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,s=Math.sqrt(1-u*u);SN.dirs.push([s*Math.cos(a),u,s*Math.sin(a),.85+Math.random()*.3]);}
+}
+function supernova(b,ia){
+ const M=massOf(b);let rem=0,kind;
+ if(ia){kind='Ia型超新星爆発を起こしました（白色矮星が太陽の1.44倍＝チャンドラセカール限界を超え、まるごと吹き飛ぶ）。何も残りません。';}
+ else if(M<20){rem=1.4;b.stage='ns';kind='超新星爆発を起こし、中心に中性子星（直径約24kmに太陽1.4個分がつまった星）が残りました。';}
+ else if(M<40){rem=Math.max(3,M*.3);b.stage='bh';kind=`超新星爆発を起こし、中心にブラックホール（太陽の${fmtM(rem)}倍）が残りました。`;}
+ else{rem=M*.8;b.stage='bh';kind=`ほとんど爆発せずに中心がつぶれ（直接崩壊）、ブラックホール（太陽の${fmtM(rem)}倍）になりました。`;}
+ const E=(!ia&&M>=40)?1e43:1e44;
+ startShell(b,E,10000);trigger(b,`${b.n}の超新星爆発`);
+ if(ia)b.alive=false;else setMass(b,rem);
+ const lost=M-rem;
+ log(`<b>💥 ${b.n}が${kind}</b><br>放出エネルギー 約${E===1e44?'10^44':'10^43'} J（太陽が一生で出す光と同じくらい）。吹き飛んだガス: 太陽の${fmtM(lost)}倍。`+
+  (lost>M/2?'<br>中心の重さが半分以上なくなったので、まわりの天体は重力で引き止められず、ばらばらの方向へ飛んでいきます。':''));
+ updateCenter();refreshBodySelect();
+}
+function snHit(b,dAU){
+ if(b.stage!=='planet'&&b.stage!=='bd')return;
+ const dm=Math.max(dAU*AU_KM*1000,1e6),R=radiusKm(b)*1000,M=massOf(b)*MSUN;
+ const Eabs=SN.E/(4*Math.PI*dm*dm)*Math.PI*R*R,Ebind=.6*6.674e-11*M*M/R;
+ if(Eabs>Ebind){b.alive=false;log(`☄ ${b.n}は超新星の爆風で蒸発しました（受けたエネルギーが、${b.n}をまとめている重力の${fmtNum(Eabs/Ebind)}倍）。`);
+  if(b===EARTH){earthGone=true;destroyEarth();}refreshBodySelect();}
+ else if(b===EARTH){const r=globalImpactEffects(Eabs);C.molten=Math.max(C.molten,r.molten,.5);C.ocean=Math.max(0,C.ocean-r.ocean);C.ozoneLoss=1;C.T+=Math.min(3000,r.dT);
+  log(`地球は超新星の光と爆風を浴びました。オゾン層は消え、大気の多くがはぎ取られ、地表は焼きつくされました。`);C.P*=.3;}
+ else log(`${b.n}は超新星の爆風を浴び、大気をはぎ取られました。`);
+}
+// 放浪する天体を太陽系に通過させる
+const VISITORS={star:['放浪する恒星',1,'ms'],red:['赤色矮星',.2,'ms'],bh:['さまようブラックホール',10,'bh'],planet:['放浪惑星（木星サイズ）',MJUP,'planet']};
+function launchVisitor(kind,bAU,vkm){
+ const [n,M,st]=VISITORS[kind];const v=VIS;
+ Object.assign(v,freshBody(DEF[DEF.length-1]));v.n=n;v.m0=M;v.stage=st;v.alive=true;v.R=st==='planet'?69911:696000;v.color=st==='planet'?0xb08a6a:0xffd27a;
+ const th=Math.random()*Math.PI*2,D=90;const ux=Math.cos(th),uz=Math.sin(th),px=-uz,pz=ux;
+ v.x=CEN.x-ux*D+px*bAU;v.y=CEN.y+(Math.random()-.5)*bAU*.3;v.z=CEN.z-uz*D+pz*bAU;
+ const sp=vkm*86400/AU_KM;v.vx=CEN.vx+ux*sp;v.vy=CEN.vy;v.vz=CEN.vz+uz*sp;
+ log(`<b>🌠 ${n}（太陽の${fmtM(M)}倍）が太陽系に近づいてきます。</b> 中心から${bAU} AUのところを ${vkm} km/s で通り過ぎるコースです。`);
+ refreshBodySelect();
+}
+
+// =============== 地球の気候モデル ===============
+const C={T:15.3,co2:420,forced:0,ice:.093,ocean:1,P:1,dust:0,ozone:300,ozoneLoss:0,bField:1,
+ holeLat:-80,holeLon:0,holeSize:20,holeDepth:.6,molten:0,storm:0,stormLat:67,comp:1,lumBoost:0};
+let earthGone=false;
+function sunLum(){return lumOf(SUN);}
+function distAU(b,c=CEN){return Math.hypot(b.x-c.x,b.y-c.y,b.z-c.z);}
+// その天体に届く光（光っている天体すべての合計）
+function insolationAt(b){let S=0;for(const o of B){if(o===b||!o.alive)continue;const L=lumOf(o);if(L>0){const d=Math.max(distAU(b,o),1e-4);S+=S0*L/(d*d);}}return S;}
+function brightest(b){let best=null,bs=0;for(const o of B){if(o===b||!o.alive)continue;const L=lumOf(o);if(L>0){const d=Math.max(distAU(b,o),1e-4);const s=L/(d*d);if(s>bs){bs=s;best=o;}}}return best;}
+function earthMassF(){return massOf(EARTH)/EARTH.m0;}
+function earthRadF(){return Math.pow(earthMassF(),.27);}
+function gravity(){return 9.81*earthMassF()/Math.pow(earthRadF(),2);}
+function vEsc(){return 11.19*Math.sqrt(earthMassF()/earthRadF());}
+function iceFrac(T){const s=(T+22)/45;if(s<=0)return 1;if(s>=1)return 0;return 1-Math.sqrt(s);}
+function albedo(){let A=.306+.38*(C.ice-.093);A+=(1-C.ocean)*.02;return Math.min(.75,Math.max(.2,A));}
+function greenhouse(){
+ const P=Math.max(C.P,0);
+ let g=32.4*Math.sqrt(P)+4.28*Math.log(Math.max(C.co2,1)/280)*Math.min(1,P*2+.05);
+ g+=420*(1-C.ocean)*Math.min(1,P+.3); // 蒸発した海の水蒸気（金星のような暴走温室）
+ return Math.max(g,0);
+}
+function insolation(){return insolationAt(EARTH);}
+function eqTemp(){
+ const S=insolation()*(1-C.dust);
+ const Te=Math.pow(Math.max(S,1e-3)*(1-albedo())/(4*SIGMA),.25);
+ return Te-273.15+greenhouse()+C.forced;
+}
+function totalP(){return C.P+270*(1-C.ocean)*(C.T>100?1:.02);}
+function boilPoint(){const P=Math.max(totalP(),1e-4);const inv=1/373.15-8.314/40700*Math.log(P);return inv>0?1/inv-273.15:1e4;}
+function seaLevel(){if(C.ocean<.999)return null;return C.ice<.093?Math.min(70,(.093-C.ice)/.093*70):Math.max(-130,-(C.ice-.093)/.1*120);}
+function climateStep(days){
+ if(earthGone||days<=0)return;
+ const Teq=eqTemp();
+ C.T+=(Teq-C.T)*Math.min(1,days/(365*3));                        // 海が熱をためるので数年かけて変わる
+ C.ice+=(iceFrac(C.T)-C.ice)*Math.min(1,days/(365*12));          // 氷床はもっとゆっくり
+ if(C.T>65&&C.ocean>0)C.ocean=Math.max(0,C.ocean-days/(365*25)*Math.min(2,(C.T-65)/40)); // 海が蒸発していく
+ else if(C.T<45&&C.ocean<1)C.ocean=Math.min(1,C.ocean+days/(365*40));                   // 雨になって戻る
+ C.dust*=Math.exp(-days/(365*1.5));
+ C.ozoneLoss*=Math.exp(-days/(365*3));
+ C.molten*=Math.exp(-days/(365*30));
+ C.storm*=Math.exp(-days/2);C.comp+=(1-C.comp)*Math.min(1,days/1.5);C.lumBoost*=Math.exp(-days/.05);
+ // 大気が宇宙へ逃げる（重力が弱い・磁場がない）
+ const ve=vEsc();
+ if(ve<5.6)C.P*=Math.exp(-days/(365*150)*Math.pow(5.6/ve,2));
+ if(C.bField<.05)C.P*=Math.exp(-days/(365*3000));
+}
+function ozoneDU(){return C.ozone*(1-C.ozoneLoss);}
+function uvIndex(du){du=Math.max(du,3);return 10*Math.pow(du/300,-1.2)*insolation()/S0*(1-C.dust);}
+
+// =============== 影響の判定 ===============
+function effects(){
+ const out=[];const T=C.T,P=totalP(),g=gravity()/9.81,du=ozoneDU(),uv=uvIndex(du),tb=boilPoint();
+ const add=(lv,s)=>out.push([lv,s]);
+ if(earthGone){add('b','地球は存在しません。');return out;}
+ if(EARTH.stage!=='planet'){add('b',`地球は${stageName(EARTH)}になりました。生き物は存在できません。`);return out;}
+ if(!brightest(EARTH))add('b','空に光る星がありません。地球は真っ暗で、どんどん冷えていきます。');
+ if(C.molten>.3)add('b','地表がとけたマグマの海になっています。生き物はすべて死にました。');
+ if(T<-35)add('b','全球凍結（スノーボールアース）。海までほぼ全部こおり、陸の生き物は生きられません。海の底の熱水のまわりだけ生命が残るかも。');
+ else if(T<-5)add('b','大氷河期よりずっと寒い。農業はほぼ不可能で、多くの生き物が絶滅します。');
+ else if(T<10)add('w','氷河期のような寒さ。氷床が広がり、海面が下がります。');
+ if(C.ocean<.05)add('b','海がほとんど蒸発しました。地表は金星のような灼熱の世界です。');
+ else if(C.ocean<.95)add('b','海が蒸発しつづけています（暴走温室効果）。水蒸気がさらに温室効果を強めます。');
+ if(T>tb&&C.ocean>.05)add('b',`地表の水が沸騰しています（今の気圧での沸点は${tb.toFixed(0)}°C）。`);
+ else if(T>50)add('b','平均50°C超。人を含むほとんどの動物は暑さで生きられません。');
+ else if(T>30)add('b','熱帯の多くは汗で体を冷やせない暑さになり、人が住めなくなります。サンゴ礁はほぼ全滅。');
+ else if(T>19)add('w','今より大幅に暑い。異常気象・干ばつが激しくなり、多くの氷がとけて海面が上がります。');
+ const sl=seaLevel();
+ if(sl!==null&&sl>5)add('w',`海面が約${sl.toFixed(0)}m上昇。海ぞいの大都市の多くが水没します。`);
+ if(sl!==null&&sl<-40)add('w',`海面が約${(-sl).toFixed(0)}m低下。陸地がつながって新しい陸橋ができます。`);
+ if(C.dust>.6)add('b',`ちりで太陽の光が${(C.dust*100).toFixed(0)}%さえぎられ、光合成が止まっています。食物連鎖がくずれます。`);
+ else if(C.dust>.1)add('w',`空がちりで暗く、太陽の光が${(C.dust*100).toFixed(0)}%減っています（衝突の冬）。`);
+ if(P<.063)add('b','気圧がとても低く、宇宙服なしでは体液が沸騰してしまいます。');
+ else if(P<.5)add('w','空気がうすく、高い山の上のように息が苦しい。');
+ else if(P>5)add('w',`気圧が今の${P.toFixed(0)}倍。深い海の底のような重い大気です。`);
+ if(du<20)add('b','オゾン層がほぼ無い。強い紫外線（UV-C）が地表に届き、外にいる生き物は数分でDNAを壊されます。');
+ else if(uv>20)add('b',`紫外線がとても強い（UV指数 ${uv.toFixed(0)}）。数分で日焼けし、プランクトンや農作物も大きな被害。`);
+ else if(uv>12)add('w',`紫外線が強い（UV指数 ${uv.toFixed(0)}）。皮膚がんや目の病気が増えます。`);
+ if(g>2.5)add('b',`重力が${g.toFixed(1)}倍。体重60kgの人は${(60*g).toFixed(0)}kgに感じ、ほとんど立っていられません。`);
+ else if(g>1.3)add('w',`重力が${g.toFixed(2)}倍。体重60kgの人は${(60*g).toFixed(0)}kgに感じます。`);
+ else if(g<.6)add('w',`重力が${g.toFixed(2)}倍。体重60kgの人は${(60*g).toFixed(0)}kgに感じます。骨や筋肉が弱ります。`);
+ if(vEsc()<5.6)add('w',`重力が弱く脱出速度が${vEsc().toFixed(1)} km/s。大気が少しずつ宇宙へ逃げていきます（火星のように）。`);
+ if(C.bField<.05)add('w','磁場が無いので、太陽風が大気を少しずつはぎ取り、宇宙線が地表に多く届きます。');
+ if(C.storm>.15)add('w',`磁気嵐が発生中。オーロラが緯度${C.stormLat.toFixed(0)}°まで見えています。`);
+ if(!out.length)add('g','今の地球とほぼ同じ。人も生き物も問題なく暮らせます。');
+ return out;
+}
+
+// =============== 隕石の計算（Collins, Melosh, Marcus 2005 の式をもとに） ===============
+const DENS={ice:1000,stone:3000,iron:7800};
+function bindingEnergy(){return 2.24e32*Math.pow(earthMassF(),1.73);}
+function globalImpactEffects(E){
+ const r={dust:0,dT:0,ocean:0,molten:0};
+ if(E>1e20)r.dust=Math.min(.97,.25*Math.log10(E/1e20)+.05);
+ r.dT=Math.min(2000,.3*E/3e22);
+ if(E>5e26)r.ocean=Math.min(1,E/5e27);
+ if(E>1e28)r.molten=Math.min(1,E/1e30+.3);
+ return r;
+}
+function impactCalc(Lm,type,vkm,angDeg,isOcean){
+ const rho=DENS[type],v=vkm*1000,th=angDeg*Math.PI/180;
+ const m=rho*Math.PI/6*Lm*Lm*Lm,E=.5*m*v*v,Mt=E/4.184e15;
+ const res={m,E,Mt};
+ const lcrit={ice:200,stone:70,iron:12}[type]*Math.sqrt(vkm/20)*Math.pow(Math.sin(th),-.3);
+ res.airburst=Lm<lcrit;
+ const g=gravity();
+ if(res.airburst){
+  res.alt=Math.max(1,Math.min(40,30*(1-Lm/lcrit)+3));
+  res.crater=0;
+ }else{
+  const Dtc=1.161*Math.pow(rho/2500,1/3)*Math.pow(Lm,.78)*Math.pow(v,.44)*Math.pow(g,-.22)*Math.pow(Math.sin(th),1/3);
+  res.Dtc=Dtc;res.crater=Dtc>3200?1.17*Math.pow(Dtc,1.13)/Math.pow(3200,.13):1.25*Dtc;
+  res.quake=.67*Math.log10(E)-5.87;
+  if(isOcean&&Lm>50){res.tsunami=Math.min(4000,Dtc/14*(Dtc/2)/100000*1)*1;} // 100km地点での波の高さの目安
+ }
+ res.fireball=.002*Math.pow(E,1/3)/1000; // km
+ const k=Math.cbrt(Mt)*(res.airburst?1.3:1);
+ res.r5=Math.min(20000,3.5*k);res.r1=Math.min(20000,11*k);
+ const phi=4.2e5*Math.pow(Math.max(Mt,1e-6),1/6);res.burn=Math.min(20000,Math.sqrt(3e-3*E/(2*Math.PI*phi))/1000);
+ Object.assign(res,globalImpactEffects(E));
+ res.destroy=E>bindingEnergy();
+ return res;
+}
+function fmtE(E){const Mt=E/4.184e15;
+ if(Mt<1e-3)return `${(Mt*1e6).toFixed(Mt*1e6<10?1:0)} トン（TNT換算）`;
+ if(Mt<1)return `${(Mt*1000).toFixed(Mt*1000<10?1:0)} キロトン`;
+ return `${fmtNum(Mt)} メガトン（広島型原爆の約${fmtNum(Mt*1000/15)}倍）`;}
+function fmtNum(x){for(const [d,s] of [[1e12,'兆'],[1e8,'億'],[1e4,'万']])if(x>=d){const y=x/d;return(y>=100?Math.round(y).toLocaleString():y.toPrecision(3))+s;}
+ return x<10?x.toPrecision(2):Math.round(x).toLocaleString();}
+function fmtKm(km){return km<1?`${Math.round(km*1000)} m`:km<100?`${km.toFixed(1)} km`:`${Math.round(km).toLocaleString()} km`;}
+function extinctionText(E){
+ if(E>bindingEnergy())return '地球そのものがばらばらに砕け散る';
+ if(E>1e28)return '地表全体がとけ、海は完全に蒸発。すべての生命が死滅';
+ if(E>5e26)return '海が沸騰・蒸発し、ほぼすべての生命が死滅';
+ if(E>1e23)return '恐竜絶滅級。地球規模の火災と長い冬で、生き物の種類の7割以上が絶滅';
+ if(E>1e21)return '世界中の気候が数年くるい、農業が崩壊。大量の死者';
+ if(E>1e19)return '大きな国がまるごと壊滅する規模';
+ if(E>1e16)return '大都市がまるごと壊滅する規模';
+ if(E>1e13)return '町ひとつ分の被害';
+ return 'ほとんど被害なし（流れ星や小さな隕石）';
+}
+
+// =============== 太陽フレアの計算 ===============
+function flareCalc(X){
+ const r={X,E:1e24*X};
+ r.v=Math.min(3500,600+700*Math.log10(Math.max(X,.1)*10));     // CMEの速さ km/s
+ r.R=X>=20?5:X>=10?4:X>=1?3:X>=.5?2:1;
+ return r;
+}
+function stormCalc(X,v){
+ const Bf=C.bField;const r={};
+ r.dst=-Math.min(5000,120*Math.pow(X,.55))*Math.min(1.3,Math.max(.3,Bf));
+ r.rmp=Bf>.01?10*Math.cbrt(Bf)*Math.pow(v/400,-1/3):0;
+ const s=Math.min(1,Math.log10(1+Math.abs(r.dst)/50)/1.4);
+ r.lat=Bf<.05?0:67-47*s;
+ r.ozone=Math.min(.95,.05*Math.pow(X/45,.7)/Math.sqrt(Math.max(Bf,.15)));
+ r.dose=.03*Math.pow(X,.9)/Math.max(Bf,.2);
+ return r;
+}
+
+// =============== three.js ===============
+const canvas=$('gl');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+const PR=Math.min(1.75,devicePixelRatio);renderer.setPixelRatio(PR);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+const camera=new THREE.PerspectiveCamera(50,1,.01,8000);
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.08;
+// 光のにじみ（ブルーム）をかける後処理
+const rt=new THREE.WebGLRenderTarget(16,16,{type:THREE.HalfFloatType,samples:4});
+const composer=new EffectComposer(renderer,rt);
+const renderPass=new RenderPass(new THREE.Scene(),camera);composer.addPass(renderPass);
+const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.9,.55,.82);composer.addPass(bloom);
+composer.addPass(new OutputPass());
+function resize(){const r=$('stage').getBoundingClientRect();renderer.setSize(r.width,r.height,false);composer.setPixelRatio(PR);composer.setSize(r.width,r.height);
+ bloom.resolution.set(r.width*.5,r.height*.5);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);
+function canvasTex(c,srgb=true){const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;}
+
+// 星空と天の川（手続き的に作った絵）
+const skyTex=(()=>{const w=1536,h=768,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');const im=x.createImageData(w,h),d=im.data;
+ for(let j=0;j<h;j++){const lat=(.5-j/h)*Math.PI;for(let i=0;i<w;i+=1){const lon=i/w*Math.PI*2;
+  const vx=Math.cos(lat)*Math.cos(lon),vy=Math.sin(lat),vz=Math.cos(lat)*Math.sin(lon);
+  const gl=vy*.88+vx*.47;  // 天の川の帯（少し傾けた大円）
+  const band=Math.exp(-gl*gl*28);let k=0;
+  if(band>.01){const n=fbm(vx*5+3,vy*5,vz*5+9,4),dust=fbm(vx*11,vy*11+4,vz*11,3);k=band*(.35+.9*n)*(1-.75*Math.max(0,dust-.48)*3);}
+  const p=(j*w+i)*4;const core=Math.exp(-((vx-.8)**2+(vz-.5)**2)*3)*band;
+  d[p]=6+70*k+60*core;d[p+1]=8+66*k+40*core;d[p+2]=16+80*k+20*core;d[p+3]=255;}}
+ for(let s=0;s<9000;s++){const i=Math.random()*w|0,j=Math.random()*h|0,p=(j*w+i)*4,b=Math.random()**3*220+35,t=Math.random();
+  d[p]=Math.min(255,d[p]+b*(t>.8?1:.85));d[p+1]=Math.min(255,d[p+1]+b*.9);d[p+2]=Math.min(255,d[p+2]+b*(t<.2?.7:1));}
+ x.putImageData(im,0,0);return canvasTex(c);})();
+function starField(){
+ const grp=new THREE.Group();
+ grp.add(new THREE.Mesh(new THREE.SphereGeometry(3000,64,32),new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide,depthWrite:false,color:0x9aa4b8})));
+ const g=new THREE.BufferGeometry();const n=2500,p=new Float32Array(n*3),c=new Float32Array(n*3);
+ for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,s=Math.sqrt(1-u*u),R=2500;p[i*3]=R*s*Math.cos(a);p[i*3+1]=R*u;p[i*3+2]=R*s*Math.sin(a);
+  const b=.25+Math.random()**2*.7,t=Math.random();c[i*3]=b*(t<.3?.8:1);c[i*3+1]=b*.95;c[i*3+2]=b*(t>.7?.75:1.1);}
+ g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+ grp.add(new THREE.Points(g,new THREE.PointsMaterial({size:1.1,vertexColors:true,sizeAttenuation:false,depthWrite:false})));
+ return grp;}
+function glowTex(inner,outer){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+ const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,inner);g.addColorStop(.2,inner);g.addColorStop(1,outer);x.fillStyle=g;x.fillRect(0,0,256,256);
+ return canvasTex(c);}
+
+// ---------- 惑星の模様（手続き的に作る。本物の写真ではありません） ----------
+function planetTex(key){
+ const w=768,h=384,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");const im=x.createImageData(w,h),d=im.data;
+ const seed={mercury:1,venus:2,moon:3,mars:4,jupiter:5,saturn:6,uranus:7,neptune:8,visitor:9}[key]||10;
+ const mix=(a,b,t)=>a+(b-a)*t;
+ for(let j=0;j<h;j++){const lat=(.5-(j+.5)/h)*Math.PI,cy=Math.sin(lat),cr=Math.cos(lat);
+  for(let i=0;i<w;i++){const lon=(i+.5)/w*Math.PI*2,vx=cr*Math.cos(lon),vz=cr*Math.sin(lon);const p=(j*w+i)*4;let r,g,b;
+   if(key==='jupiter'||key==='saturn'||key==='visitor'||key==='uranus'||key==='neptune'){
+    const turb=fbm(vx*3+seed,cy*3,vz*3,4)-.5;const yy=cy+turb*(key==='jupiter'?.12:.05);
+    const band=Math.sin(yy*(key==='jupiter'?22:key==='saturn'?16:9)+seed)*.5+.5,fine=fbm(vx*2,yy*40,vz*2,3);
+    if(key==='jupiter'){r=mix(150,235,band)*(.85+.3*fine);g=mix(110,215,band)*(.85+.25*fine);b=mix(80,180,band)*(.8+.2*fine);
+     const sx=lon-4,sy=lat+.38,e=(sx*sx)/.045+(sy*sy)/.008;if(e<1){const k=1-e;r=mix(r,205,k);g=mix(g,95,k);b=mix(b,60,k);}}
+    else if(key==='saturn'){r=mix(190,240,band)*(.92+.15*fine);g=mix(165,220,band)*(.92+.12*fine);b=mix(120,165,band);}
+    else if(key==='uranus'){r=mix(150,175,band);g=mix(215,232,band);b=mix(220,236,band);}
+    else if(key==='neptune'){r=mix(40,85,band)*(.9+.2*fine);g=mix(75,120,band)*(.9+.2*fine);b=mix(190,240,band);
+     const sx=lon-2,sy=lat+.35,e=(sx*sx)/.03+(sy*sy)/.006;if(e<1){r*=.55;g*=.55;b*=.7;}}
+    else{r=mix(110,170,band);g=mix(85,135,band);b=mix(70,105,band);}
+   }else{
+    const n=fbm(vx*2.5+seed,cy*2.5,vz*2.5+seed,5),m=fbm(vx*9,cy*9+seed,vz*9,3);
+    if(key==='mars'){r=mix(120,205,n)*(.85+.3*m);g=mix(50,105,n)*(.85+.3*m);b=mix(30,65,n);if(Math.abs(lat)>1.3-.15*m){r=g=b=235;}}
+    else if(key==='venus'){const sw=fbm(vx*1.5+cy*3,cy*6,vz*1.5,4);r=mix(200,245,sw);g=mix(160,215,sw);b=mix(100,150,sw);}
+    else{const k=key==='moon'?1:.9;r=mix(70,175,n)*(.75+.35*m)*k;g=r*.97;b=r*(key==='mercury'?.9:.95);}
+   }
+   d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=255;}}
+ x.putImageData(im,0,0);
+ if(key==='mercury'||key==='moon'||key==='mars'){ // クレーター
+  for(let k=0;k<(key==='mars'?60:220);k++){const cx=Math.random()*w,cy2=h*.08+Math.random()*h*.84,rr=Math.random()**2.5*26+2;
+   const gr=x.createRadialGradient(cx,cy2,0,cx,cy2,rr);gr.addColorStop(0,'rgba(0,0,0,.35)');gr.addColorStop(.75,'rgba(0,0,0,.18)');gr.addColorStop(.88,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');
+   x.fillStyle=gr;x.beginPath();x.ellipse(cx,cy2,rr/Math.max(.3,Math.cos((.5-cy2/h)*Math.PI)),rr,0,0,Math.PI*2);x.fill();}}
+ return canvasTex(c);
+}
+const ringTex=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=4;const x=c.getContext('2d');
+ for(let i=0;i<1024;i++){const t=i/1024;let a=.55+.35*Math.sin(t*90)*Math.sin(t*23);if(t>.55&&t<.6)a=.05;if(t<.06||t>.97)a*=.3;a*=.5+.5*fbm(t*40,1,2,2);
+  const v=200+40*Math.sin(t*50);x.fillStyle=`rgba(${v},${v*.88|0},${v*.7|0},${Math.max(0,Math.min(1,a))})`;x.fillRect(i,0,1,4);}
+ return canvasTex(c);})();
+// 恒星の表面（つぶつぶの対流と、ふちが暗く見える効果）
+const NOISE_GLSL=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+ mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p*=2.03;a*=.5;}return s;}`;
+function starMat(){return new THREE.ShaderMaterial({uniforms:{col:{value:new THREE.Color(1,.9,.6)},t:{value:0},gran:{value:1}},
+ vertexShader:`varying vec3 vP;varying vec3 vN;varying vec3 vV;void main(){vP=position;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform vec3 col;uniform float t,gran;varying vec3 vP;varying vec3 vN;varying vec3 vV;${NOISE_GLSL}
+ void main(){float n=fb(vP*6.*gran+vec3(0.,t*.08,t*.05));float s=fb(vP*1.6+vec3(t*.02));float mu=max(dot(vN,vV),0.);
+ float limb=.35+.65*pow(mu,.55);vec3 c=col*(.55+.8*n-.3*smoothstep(.6,.75,s))*limb;gl_FragColor=vec4(c*1.2,1.);}`});}
+// ブラックホールのまわりの降着円盤
+function diskMat(){return new THREE.ShaderMaterial({uniforms:{t:{value:0}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+ vertexShader:`varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform float t;varying vec2 vU;${NOISE_GLSL}
+ void main(){float r=length(vU);if(r<.28||r>1.)discard;float a=atan(vU.y,vU.x);float sw=fb(vec3(cos(a-t*.6/r)*r*4.,sin(a-t*.6/r)*r*4.,r*6.));
+ float temp=pow(1.-smoothstep(.28,1.,r),1.6);float dop=1.+.6*cos(a);vec3 c=mix(vec3(1.,.35,.08),vec3(1.,.95,.85),temp)*temp*(.5+sw)*dop*3.;
+ float al=smoothstep(1.,.75,r)*smoothstep(.28,.34,r);gl_FragColor=vec4(c*al,al);}`});}
+const photonTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const g=x.createRadialGradient(128,128,40,128,128,128);
+ g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.36,'rgba(0,0,0,0)');g.addColorStop(.42,'rgba(255,220,170,1)');g.addColorStop(.5,'rgba(255,150,60,.35)');g.addColorStop(1,'rgba(0,0,0,0)');
+ x.fillStyle=g;x.fillRect(0,0,256,256);return canvasTex(c);})();
+
+// ---------- 太陽系シーン ----------
+const sys=new THREE.Scene();sys.add(starField());
+sys.add(new THREE.AmbientLight(0xffffff,.12));
+const VS=18;
+// 見やすいように、中心（いちばん重い天体）からの距離を平方根で縮めて表示
+function visPos(b,out){
+ if(b===CEN){out.set(0,0,0);return out;}
+ if(b.parent&&BK[b.parent].alive){const p=BK[b.parent];const dx=b.x-p.x,dy=b.y-p.y,dz=b.z-p.z,r=Math.hypot(dx,dy,dz);
+  if(r<.03){visPos(p,out);const k=2.4/Math.max(r,1e-9);out.x+=dx*k;out.y+=dy*k;out.z+=dz*k;return out;}}
+ return visAU(b.x,b.y,b.z,out);
+}
+function visAU(x,y,z,out){const dx=x-CEN.x,dy=y-CEN.y,dz=z-CEN.z,r=Math.hypot(dx,dy,dz);const k=r>0?VS*Math.sqrt(r)/r:0;return out.set(dx*k,dy*k,dz*k);}
+const meshes=[],labels=[],trails=[];
+const TRAILN=500;
+const blackMat=new THREE.MeshBasicMaterial({color:0x000000});
+for(const b of B){
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,64,40));
+ const u=mesh.userData;
+ u.std=new THREE.MeshStandardMaterial({color:b.color,roughness:.92,metalness:0});u.star=starMat();mesh.material=u.std;
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,235,190,1)','rgba(255,140,40,0)'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
+ glow.scale.set(6,6,1);glow.visible=false;mesh.add(glow);u.glow=glow;
+ const disk=new THREE.Mesh(new THREE.PlaneGeometry(9,9),diskMat());disk.rotation.x=-Math.PI/2+.32;disk.visible=false;mesh.add(disk);u.disk=disk;
+ const ph=new THREE.Sprite(new THREE.SpriteMaterial({map:photonTex,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));ph.scale.set(4.2,4.2,1);ph.visible=false;mesh.add(ph);u.photon=ph;
+ const light=new THREE.PointLight(0xffffff,0,0,0);mesh.add(light);u.light=light;
+ if(b.ring){const geo=new THREE.RingGeometry(1.35,2.4,128,1);const pos=geo.attributes.position,uv=geo.attributes.uv;
+  for(let k=0;k<pos.count;k++){const r=Math.hypot(pos.getX(k),pos.getY(k));uv.setXY(k,(r-1.35)/1.05,.5);}
+  const rg=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:ringTex,side:THREE.DoubleSide,transparent:true,roughness:1,depthWrite:false}));rg.rotation.x=-Math.PI/2+.45;mesh.add(rg);u.ring=rg;}
+ mesh.userData.body=b;sys.add(mesh);meshes.push(mesh);
+ const lb=document.createElement('div');lb.className='lbl';lb.textContent=b.n;$('labels').appendChild(lb);labels.push(lb);
+ const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TRAILN*3),3));tg.setDrawRange(0,0);
+ const tl=new THREE.Line(tg,new THREE.LineBasicMaterial({color:b.color,transparent:true,opacity:.35}));sys.add(tl);
+ trails.push({line:tl,n:0,head:0,lastT:-1});
+}
+function visRadius(b){const st=b.stage,R=radiusKm(b);
+ if(st==='bh')return .9;if(st==='ns')return .35;if(st==='wd')return .5;if(st==='bd')return 1;
+ if(st==='giant')return Math.max(3,VS*Math.sqrt(R/AU_KM)*(b===CEN?1:.35));
+ if(st==='ms')return Math.max(1.1,3.2*Math.pow(R/RSUN,.45));
+ if(b===MOON)return .32;return .35+1.4*Math.sqrt(Math.min(R,200000)/70000);}
+function resetTrails(){for(const t of trails){t.n=0;t.head=0;t.line.geometry.setDrawRange(0,0);}}
+const tmpV=new THREE.Vector3();
+function pushTrail(i,b){const t=trails[i];const arr=t.line.geometry.attributes.position.array;visPos(b,tmpV);
+ if(t.n<TRAILN){arr[t.n*3]=tmpV.x;arr[t.n*3+1]=tmpV.y;arr[t.n*3+2]=tmpV.z;t.n++;}
+ else{arr.copyWithin(0,3);arr[(TRAILN-1)*3]=tmpV.x;arr[(TRAILN-1)*3+1]=tmpV.y;arr[(TRAILN-1)*3+2]=tmpV.z;}
+ t.line.geometry.setDrawRange(0,t.n);t.line.geometry.attributes.position.needsUpdate=true;}
+// 星の色（重い星ほど青白く、軽い星・巨星は赤い）
+function starColorOf(b){const c=new THREE.Color();const m=massOf(b);
+ switch(b.stage){
+  case 'giant':return c.setRGB(1,.42,.22);case 'wd':return c.setRGB(.85,.9,1);case 'ns':return c.setRGB(.6,.8,1);case 'bd':return c.setRGB(.55,.18,.12);case 'bh':return c.setRGB(0,0,0);}
+ if(m>=1){const t=Math.min(1,Math.log10(m)/1.5);return c.setRGB(1-.42*t,.68+.07*t,.3+.7*t);}
+ return c.setRGB(1,.3+.5*m,.08+.37*m);}
+function sunColor(){const o=brightest(EARTH);return o?starColorOf(o):new THREE.Color(0,0,0);}
+
+// 超新星・惑星状星雲のガス
+const snGeo=new THREE.BufferGeometry();snGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(900*3),3));
+const snPts=new THREE.Points(snGeo,new THREE.PointsMaterial({color:0xbfd8ff,size:.45,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));snPts.visible=false;sys.add(snPts);
+const snFlash=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,255,255,1)','rgba(140,180,255,0)'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));snFlash.visible=false;sys.add(snFlash);
+
+// CME（プラズマの雲）
+const CME={active:false,parts:null,dirs:[],r:0,v:0,X:0,hitDone:false,dir:new THREE.Vector3(),flash:0};
+const cmeGeo=new THREE.BufferGeometry();cmeGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(600*3),3));
+const cmePts=new THREE.Points(cmeGeo,new THREE.PointsMaterial({color:0xffb070,size:.35,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
+cmePts.visible=false;sys.add(cmePts);
+const flareSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,255,230,1)','rgba(255,160,60,0)'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
+flareSpr.visible=false;sys.add(flareSpr);
+
+// ---------- 地球シーン ----------
+const es=new THREE.Scene();es.add(starField());
+es.add(new THREE.AmbientLight(0xffffff,.08));
+const eLight=new THREE.DirectionalLight(0xffffff,3.2);es.add(eLight);
+const eSun=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,250,220,1)','rgba(255,200,80,0)'),blending:THREE.AdditiveBlending,depthWrite:false}));eSun.scale.set(60,60,1);es.add(eSun);
+const earthGroup=new THREE.Group();es.add(earthGroup);
+const ER=10;
+// 地球の地形（オリジナルの大陸を作る）
+const TW=1536,TH=768;
+const texCanvas=document.createElement('canvas');texCanvas.width=TW;texCanvas.height=TH;const tctx=texCanvas.getContext('2d');const timg=tctx.createImageData(TW,TH);
+const roughCanvas=document.createElement('canvas');roughCanvas.width=TW;roughCanvas.height=TH;const rctx=roughCanvas.getContext('2d');const rimg=rctx.createImageData(TW,TH);
+const ELEV=new Float32Array(TW*TH),MOIST=new Float32Array(TW*TH);
+function hash3(x,y,z){let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295;}
+function vnoise(x,y,z){const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z);let xf=x-xi,yf=y-yi,zf=z-zi;
+ xf=xf*xf*(3-2*xf);yf=yf*yf*(3-2*yf);zf=zf*zf*(3-2*zf);
+ const l=(a,b,t)=>a+(b-a)*t;
+ return l(l(l(hash3(xi,yi,zi),hash3(xi+1,yi,zi),xf),l(hash3(xi,yi+1,zi),hash3(xi+1,yi+1,zi),xf),yf),
+  l(l(hash3(xi,yi,zi+1),hash3(xi+1,yi,zi+1),xf),l(hash3(xi,yi+1,zi+1),hash3(xi+1,yi+1,zi+1),xf),yf),zf);}
+function fbm(x,y,z,o){let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*vnoise(x*f,y*f,z*f);a*=.5;f*=2.03;}return s;}
+(function buildTerrain(){
+ for(let j=0;j<TH;j++){const lat=(.5-(j+.5)/TH)*Math.PI;const cy=Math.sin(lat),cr=Math.cos(lat);
+  for(let i=0;i<TW;i++){const lon=((i+.5)/TW)*Math.PI*2;const x=cr*Math.cos(lon),z=cr*Math.sin(lon);
+   const k=j*TW+i;ELEV[k]=fbm(x*1.7+11,cy*1.7+3,z*1.7+7,5)+.35*fbm(x*.8+40,cy*.8,z*.8,2);MOIST[k]=fbm(x*2.6+90,cy*2.6+5,z*2.6+1,3);}}
+ const sorted=Array.from(ELEV.filter((_,i)=>i%7===0)).sort((a,b)=>a-b);const thr=sorted[Math.floor(sorted.length*.7)],mx=sorted[sorted.length-1],mn=sorted[0];
+ for(let k=0;k<ELEV.length;k++){const e=ELEV[k];ELEV[k]=e>thr?(e-thr)/(mx-thr)*6000:(e-thr)/(thr-mn)*7000;}
+})();
+const craters=[];
+function paintEarth(){
+ const d=timg.data,rd=rimg.data;const T=C.T,sl=seaLevel()??0,ocean=C.ocean,molten=C.molten;
+ const boilDry=ocean<.999;
+ for(let j=0;j<TH;j++){
+  const lat=(.5-(j+.5)/TH)*Math.PI,s2=Math.sin(lat)**2;
+  const lt=T+12-45*s2;                       // その緯度の平均気温
+  const iceRow=lt<-10;
+  for(let i=0;i<TW;i++){const k=j*TW+i,p=k*4;const e=ELEV[k];let r,g,b,rough=225;
+   const seaLine=boilDry?-7000*(1-ocean):sl;
+   if(e<=seaLine){ // 海
+    const dep=Math.min(1,(seaLine-e)/4000);r=10+22*(1-dep);g=34+50*(1-dep);b=88+70*(1-dep);rough=55;
+    if(iceRow||lt<-2){r=225;g=235;b=245;rough=150;}
+   }else if(e<=0&&boilDry){r=185;g=168;b=140;} // 干上がった海底（塩の平原）
+   else{
+    const h=Math.min(1,Math.max(0,e)/3500),mo=MOIST[k];
+    if(lt>45||T>55){r=150+40*mo;g=110+20*mo;b=80;}
+    else if(lt<-6){r=236;g=242;b=248;}
+    else if(mo>.47&&lt>0&&lt<38){const f=Math.min(1,(mo-.47)*5);r=95-45*f;g=120+20*f;b=60;}
+    else{r=196-20*mo;g=170-15*mo;b=118;}
+    r+=(128-r)*h*.6;g+=(120-g)*h*.6;b+=(112-b)*h*.6;
+    if(lt<-10&&e>800){r=240;g=244;b=250;}
+   }
+   if(molten>.02){const f=Math.min(1,molten);const q=.6+.4*MOIST[k];r+=(255*q-r)*f;g+=(90*q-g)*f;b+=(20-b)*f;}
+   if(molten>.3)rough=120;
+   d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=255;rd[p]=rd[p+1]=rd[p+2]=rough;rd[p+3]=255;}}
+ for(const c of craters)drawCrater(c);
+ tctx.putImageData(timg,0,0);earthTex.needsUpdate=true;
+ rctx.putImageData(rimg,0,0);roughTex.needsUpdate=true;
+}
+function drawCrater(c){
+ const d=timg.data;const cx=c.u*TW,cy=(1-c.v)*TH;const lat=(c.v-.5)*Math.PI;const rpx=Math.max(1.2,c.km/40030*TW);
+ const sx=1/Math.max(.15,Math.cos(lat));
+ for(let dy=-Math.ceil(rpx*1.4);dy<=Math.ceil(rpx*1.4);dy++){const y=Math.round(cy+dy);if(y<0||y>=TH)continue;
+  for(let dx=-Math.ceil(rpx*1.4*sx);dx<=Math.ceil(rpx*1.4*sx);dx++){const x=((Math.round(cx+dx))%TW+TW)%TW;
+   const rr=Math.hypot(dx/sx,dy)/rpx;if(rr>1.35)continue;const p=(y*TW+x)*4;
+   let f,col;if(rr<.85){f=.75;col=[62,52,46];}else{f=.55*(1-(rr-.85)/.5);col=[160,140,120];}
+   if(c.glow>0){col=[255,120,40];f=Math.max(f,c.glow*(1-rr*.6));}
+   d[p]+=(col[0]-d[p])*f;d[p+1]+=(col[1]-d[p+1])*f;d[p+2]+=(col[2]-d[p+2])*f;}}
+}
+const earthTex=canvasTex(texCanvas);
+const roughTex=canvasTex(roughCanvas,false);
+// 地形の高さ（でこぼこ）
+const bumpCanvas=document.createElement('canvas');bumpCanvas.width=TW;bumpCanvas.height=TH;
+{const bx=bumpCanvas.getContext('2d'),bi=bx.createImageData(TW,TH);for(let k=0;k<ELEV.length;k++){const v=Math.max(0,Math.min(255,ELEV[k]/6000*255));bi.data[k*4]=bi.data[k*4+1]=bi.data[k*4+2]=v;bi.data[k*4+3]=255;}bx.putImageData(bi,0,0);}
+const earthMesh=new THREE.Mesh(new THREE.SphereGeometry(ER,160,100),new THREE.MeshStandardMaterial({map:earthTex,roughnessMap:roughTex,roughness:1,metalness:0,bumpMap:canvasTex(bumpCanvas,false),bumpScale:2.5}));
+earthGroup.add(earthMesh);
+// 雲
+const cloudTex=(()=>{const w=1024,h=512,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data;
+ for(let j=0;j<h;j++){const lat=(.5-(j+.5)/h)*Math.PI,cy=Math.sin(lat),cr=Math.cos(lat);const belt=.55+.25*Math.cos(lat*6);
+  for(let i=0;i<w;i++){const lon=(i+.5)/w*Math.PI*2,vx=cr*Math.cos(lon),vz=cr*Math.sin(lon);
+   const n=fbm(vx*3+50,cy*3*1.6,vz*3,5);const a=Math.max(0,Math.min(1,(n-(.62-.12*belt))*4));const p=(j*w+i)*4;d[p]=d[p+1]=d[p+2]=255;d[p+3]=a*235;}}
+ x.putImageData(im,0,0);return canvasTex(c);})();
+const clouds=new THREE.Mesh(new THREE.SphereGeometry(ER*1.012,128,80),new THREE.MeshStandardMaterial({map:cloudTex,transparent:true,depthWrite:false,roughness:1}));
+earthGroup.add(clouds);
+// 大気（ふちが光る）
+function shellMat(frag,uniforms){return new THREE.ShaderMaterial({uniforms,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.FrontSide,
+ vertexShader:`varying vec3 vN;varying vec3 vL;varying vec3 vW;varying float vF;void main(){vL=normalize(position);vW=normalize(mat3(modelMatrix)*normal);vec3 n=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vF=1.-abs(dot(n,normalize(-mv.xyz)));vN=n;gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:frag});}
+const atmoU={col:{value:new THREE.Color(.35,.6,1)},str:{value:1},sun:{value:new THREE.Vector3(1,0,0)}};
+// 太陽に照らされた側だけ青く光り、夕方の境目は少し赤くなる
+const atmo=new THREE.Mesh(new THREE.SphereGeometry(ER*1.035,96,64),shellMat(`uniform vec3 col,sun;uniform float str;varying float vF;varying vec3 vW;
+ void main(){float day=dot(vW,normalize(sun));float lit=smoothstep(-.25,.35,day);float rim=pow(vF,2.4);
+ vec3 c=mix(vec3(1.,.45,.2),col,smoothstep(-.05,.3,day));float a=(rim*1.25+.06)*lit*str;gl_FragColor=vec4(c*a,a);}`,atmoU));es.add(atmo);
+const ozU={hole:{value:new THREE.Vector3(0,-1,0)},hsize:{value:.35},hdepth:{value:.6},dens:{value:1},sun:{value:new THREE.Vector3(1,0,0)}};
+const ozone=new THREE.Mesh(new THREE.SphereGeometry(ER*1.065,96,64),shellMat(`uniform vec3 hole,sun;uniform float hsize,hdepth,dens;varying vec3 vL;varying vec3 vW;varying float vF;
+ void main(){float a=acos(clamp(dot(vL,hole),-1.,1.));float h=hdepth*(1.-smoothstep(hsize*.55,hsize,a));float lit=smoothstep(-.3,.3,dot(vW,normalize(sun)));float al=dens*(1.-h)*(.04+.45*pow(vF,1.6))*(.12+.88*lit);
+ vec3 c=mix(vec3(.55,.35,1.),vec3(1.,.3,.3),h);gl_FragColor=vec4(c*al,al);}`,ozU));earthGroup.add(ozone);
+const fxU={dir:{value:new THREE.Vector3(1,0,0)},ring:{value:0},ringA:{value:0},cap:{value:0},capA:{value:0}};
+const fx=new THREE.Mesh(new THREE.SphereGeometry(ER*1.006,128,96),new THREE.ShaderMaterial({uniforms:fxU,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ vertexShader:`varying vec3 vL;void main(){vL=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform vec3 dir;uniform float ring,ringA,cap,capA;varying vec3 vL;void main(){float a=acos(clamp(dot(vL,dir),-1.,1.));
+ float r=exp(-pow((a-ring)/max(.012,ring*.08),2.))*ringA;float c=(1.-smoothstep(cap*.4,cap,a))*capA;vec3 col=vec3(1.,.9,.7)*r+vec3(1.,.5,.15)*c;gl_FragColor=vec4(col,max(r,c));}`}));
+earthGroup.add(fx);
+const auU={lat:{value:1.17},inten:{value:0},t:{value:0}};
+const aurora=new THREE.Mesh(new THREE.SphereGeometry(ER*1.025,96,64),shellMat(`uniform float lat,inten,t;varying vec3 vL;void main(){float la=asin(clamp(vL.y,-1.,1.));
+ float d=abs(abs(la)-lat);float band=exp(-pow(d/.045,2.));float fl=.6+.4*sin(t*2.+atan(vL.z,vL.x)*14.+la*30.);float a=band*inten*fl;
+ gl_FragColor=vec4(vec3(.25,1.,.45)*a+vec3(.8,.15,.3)*a*exp(-pow(d/.02-1.5,2.))*.6,a);}`,auU));es.add(aurora);
+// 磁力線
+const magGeo=new THREE.BufferGeometry();const magLines=new THREE.LineSegments(magGeo,new THREE.LineBasicMaterial({color:0x4aa8dd,transparent:true,opacity:.09,depthWrite:false}));es.add(magLines);
+let sunDirE=new THREE.Vector3(1,0,0);
+function buildMag(){
+ const pts=[];const bf=C.bField;if(bf<.02){magGeo.setAttribute('position',new THREE.Float32BufferAttribute([],3));return;}
+ const sc=Math.cbrt(bf);
+ for(const L0 of [1.7,2.4,3.4,4.8]){const L=L0*sc;if(L<1.08)continue;const lmax=Math.acos(Math.sqrt(1/L));
+  for(let q=0;q<8;q++){const ph=(q+.5)/8*Math.PI*2;const dx=Math.cos(ph),dz=Math.sin(ph);
+   const sunward=dx*sunDirE.x+dz*sunDirE.z;const k=sunward>0?1-(1-C.comp)*sunward:1+(1-C.comp)*(-sunward)*.6;
+   let prev=null;for(let s=0;s<=40;s++){const la=-lmax+2*lmax*s/40;const r=L*Math.cos(la)**2;
+    const rr=Math.max(1.02,1+(r-1)*k);const p=[rr*Math.cos(la)*dx*ER,rr*Math.sin(la)*ER,rr*Math.cos(la)*dz*ER];
+    if(prev)pts.push(...prev,...p);prev=p;}}}
+ magGeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+}
+// 隕石
+const metMesh=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),new THREE.MeshBasicMaterial({color:0xffe0b0}));metMesh.visible=false;earthGroup.add(metMesh);
+const metGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,230,180,1)','rgba(255,120,40,0)'),blending:THREE.AdditiveBlending,depthWrite:false}));metGlow.scale.set(3,3,1);metMesh.add(metGlow);
+const trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+const metTrail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({color:0xffb070,transparent:true,opacity:.8}));metTrail.visible=false;earthGroup.add(metTrail);
+const flashSpr=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('rgba(255,255,240,1)','rgba(255,170,60,0)'),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));flashSpr.visible=false;earthGroup.add(flashSpr);
+// 地球が砕けたときの破片
+const debGeo=new THREE.BufferGeometry();const DEBN=3000;debGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(DEBN*3),3));
+const debris=new THREE.Points(debGeo,new THREE.PointsMaterial({color:0xff9050,size:.35}));debris.visible=false;es.add(debris);const debVel=new Float32Array(DEBN*3);
+
+// =============== 表示の切り替え ===============
+let view='sys';const camSave={sys:{p:new THREE.Vector3(0,60,95),t:new THREE.Vector3()},earth:{p:new THREE.Vector3(0,8,34),t:new THREE.Vector3()}};
+function setView(v){
+ camSave[view].p.copy(camera.position);camSave[view].t.copy(controls.target);
+ view=v;camera.position.copy(camSave[v].p);controls.target.copy(camSave[v].t);
+ controls.minDistance=v==='earth'?11.5:2;controls.maxDistance=v==='earth'?200:900;
+ $('vSys').classList.toggle('on',v==='sys');$('vEarth').classList.toggle('on',v==='earth');
+ $('labels').style.display=v==='sys'?'':'none';
+}
+$('vSys').onclick=()=>setView('sys');$('vEarth').onclick=()=>setView('earth');
+
+// =============== UI ===============
+const drawer=$('drawer');
+function setMenu(o){drawer.classList.toggle('open',o);}
+$('bMenu').onclick=()=>setMenu(!drawer.classList.contains('open'));$('bClose').onclick=()=>setMenu(false);
+$('bPanel').onclick=()=>$('panel').classList.toggle('hide');
+if(innerWidth<760)$('panel').classList.add('hide');
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='m'||e.key==='M')setMenu(!drawer.classList.contains('open'));if(e.key==='Escape'){setMenu(false);armed=false;showHint('');}});
+const logEl=$('log');
+function log(html){const d=document.createElement('div');d.innerHTML=`<span style="color:var(--dim)">${clockText()}</span><br>`+html;logEl.prepend(d);while(logEl.children.length>30)logEl.lastChild.remove();}
+let simDays=0;
+function clockText(){const y=Math.floor(simDays/365.25),d=Math.floor(simDays-y*365.25);return `${y}年${d}日目`;}
+function showHint(s){const h=$('hint');h.textContent=s;h.style.display=s?'block':'none';}
+
+let selected=EARTH;
+function refreshBodySelect(){const s=$('selBody');const cur=selected.key;s.innerHTML='';
+ for(const b of B){if(!b.alive)continue;const o=document.createElement('option');o.value=b.key;
+  o.textContent=b.n+(b.stage==='planet'?'':`（${stageName(b)}）`);s.appendChild(o);}
+ if(!selected.alive)selected=EARTH.alive?EARTH:B.find(b=>b.alive);s.value=selected.alive?selected.key:cur;syncBodyUI();}
+function syncBodyUI(){const b=selected;if(!b)return;
+ $('rMass').value=Math.log10(Math.max(massOf(b)/b.m0,1e-3));$('vMass').textContent=massText(b);
+ const prim=primaryOf(b);
+ const isOrb=b!==CEN&&!b.parent;$('distRow').style.display=isOrb?'':'none';$('bCircle').style.display=b===CEN?'none':'';
+ if(isOrb){const d=distAU(b,prim);$('rDist').value=Math.log10(d);$('vDist').textContent=d.toFixed(3)+' AU';}
+ stageUI();}
+function stageUI(){const b=selected;if(!b)return;let s=`種類: <b>${stageName(b)}</b>`;
+ if(b.stage==='ms'){const L=LIFE(massOf(b)),left=Math.max(0,L-b.age);s+=`<br>寿命の残り: ゲーム内で約${fmtNum(left)}年（本物なら約${fmtNum(left*1e6)}年）`;}
+ if(b.stage==='giant')s+='<br>ふくらんで、ガスを放出中です。';
+ if(b.stage==='wd')s+='<br>あと太陽の'+Math.max(0,1.44-massOf(b)).toFixed(2)+'倍の質量が加わると、Ia型超新星爆発を起こします。';
+ if(b.stage==='ns')s+='<br>あと太陽の'+Math.max(0,2.2-massOf(b)).toFixed(2)+'倍重くなるとブラックホールになります。';
+ if(b.stage==='bh')s+=`<br>事象の地平面の半径: ${fmtKm(radiusKm(b))}（光も出られない境目）`;
+ if(b.stage==='planet'&&!b.parent)s+=`<br>恒星になるまで: あと${fmtNum(.075/massOf(b))}倍`;
+ $('stageInfo').innerHTML=s;$('bAge').style.display=(b.stage==='ms'||b.stage==='giant')?'':'none';}
+function massText(b){const r=massOf(b)/b.m0,kg=massOf(b)*MSUN;
+ return `×${r>=1e4?fmtNum(r):r<1?r.toPrecision(2):r.toPrecision(3)}（太陽の${fmtM(massOf(b))}倍・${kg.toExponential(2).replace('e+','×10^')} kg）`;}
+$('selBody').onchange=e=>{selected=BK[e.target.value];syncBodyUI();};
+$('rMass').oninput=e=>{const b=selected;b.extra=0;b.mult=Math.pow(10,+e.target.value);$('vMass').textContent=massText(b);accel();stageUI();};
+// よく使う重さ（その天体の何倍か）
+for(const [label,fn] of [['元に戻す',b=>1],['木星の80倍（恒星になる）',b=>.08/b.m0],['太陽の10倍',b=>10/b.m0],['太陽の30倍',b=>30/b.m0],['太陽の100倍',b=>100/b.m0]]){
+ const bt=document.createElement('button');bt.className='b';bt.textContent=label;
+ bt.onclick=()=>{const b=selected;b.extra=0;b.mult=Math.min(10**7.5,fn(b));syncBodyUI();accel();};$('massChips').appendChild(bt);}
+$('bAge').onclick=()=>{const b=selected;if(b.stage==='ms')b.age=LIFE(massOf(b))*.999;else if(b.stage==='giant')b.sAge=Math.max(b.sAge,.1*LIFE(b.mi)*(b.mi>=8?.29:.99));stageUI();};
+$('rDist').oninput=e=>{const d=Math.pow(10,+e.target.value);const b=selected;const p=primaryOf(b);const ang=Math.atan2(b.z-p.z,b.x-p.x);circularize(b,d,ang);$('vDist').textContent=d.toFixed(3)+' AU';resetTrails();};
+$('bCircle').onclick=()=>{const b=selected;const p=b.parent?BK[b.parent]:primaryOf(b);circularize(b,distAU(b,p),Math.atan2(b.z-p.z,b.x-p.x));b.esc=false;resetTrails();};
+$('rVisB').oninput=e=>{$('vVisB').textContent=e.target.value+' AU';};$('rVisB').oninput({target:$('rVisB')});
+$('rVisV').oninput=e=>{$('vVisV').textContent=e.target.value+' km/s';};$('rVisV').oninput({target:$('rVisV')});
+$('bVisitor').onclick=()=>{launchVisitor($('sVisitor').value,+$('rVisB').value,+$('rVisV').value);setView('sys');setMenu(false);};
+// 軌道の形（中心の天体に対して）
+function orbitOf(b){const p=b.parent&&BK[b.parent].alive?BK[b.parent]:primaryOf(b);const mu=G*(massOf(p)+massOf(b));
+ const rx=b.x-p.x,ry=b.y-p.y,rz=b.z-p.z,vx=b.vx-p.vx,vy=b.vy-p.vy,vz=b.vz-p.vz;const r=Math.hypot(rx,ry,rz),v2=vx*vx+vy*vy+vz*vz;
+ const a=1/(2/r-v2/mu);const hx=ry*vz-rz*vy,hy=rz*vx-rx*vz,hz=rx*vy-ry*vx;const h2=hx*hx+hy*hy+hz*hz;const e=Math.sqrt(Math.max(0,1-h2/(mu*a)));
+ return {p,r,v:Math.sqrt(v2)*AU_KM/86400,a,e:a>0?e:Math.sqrt(1+h2/(mu*-a)),bound:a>0,period:a>0?2*Math.PI*Math.sqrt(a*a*a/mu):Infinity};}
+
+const rCO2=$('rCO2');const co2Txt=v=>v>=10000?`${(v/10000).toPrecision(3)}%（${Math.round(v).toLocaleString()} ppm）`:`${Math.round(v)} ppm`;
+function setCO2UI(){rCO2.value=Math.log10(C.co2);$('vCO2').textContent=co2Txt(C.co2)+(Math.abs(C.co2-420)<3?'（今）':'');}
+rCO2.oninput=()=>{C.co2=Math.pow(10,+rCO2.value);setCO2UI();};
+$('rForce').oninput=e=>{C.forced=+e.target.value;$('vForce').textContent=(C.forced>0?'+':'')+C.forced+'°C';};
+$('rMag').oninput=e=>{C.bField=e.target.value/100;$('vMag').textContent=e.target.value+'%';buildMag();};
+$('bEquil').onclick=()=>{for(let k=0;k<2000;k++)climateStep(36.5);log('気候を200年分早送りしました。');paintNow=true;};
+const ozIn=[['rOz','vOz',v=>{C.ozone=+v;return v+' DU'+(+v===300?'（今）':'');}],['rHLat','vHLat',v=>{C.holeLat=+v;return v+'°';}],['rHLon','vHLon',v=>{C.holeLon=+v;return v+'°';}],
+ ['rHSize','vHSize',v=>{C.holeSize=+v;return v+'°';}],['rHDepth','vHDepth',v=>{C.holeDepth=v/100;return v+'%';}]];
+for(const [r,o,f] of ozIn){$(r).oninput=e=>{$(o).textContent=f(e.target.value);};$(o).textContent=f($(r).value);}
+$('cOz').onchange=e=>{ozone.visible=e.target.checked;};$('cMagV').onchange=e=>{magLines.visible=e.target.checked;};
+
+// 隕石UI
+const metD=()=>Math.pow(10,+$('rMetD').value);
+$('rMetD').oninput=()=>{$('vMetD').textContent=fmtKm(metD()/1000);};
+$('rMetV').oninput=e=>{$('vMetV').textContent=e.target.value+' km/s';};
+$('rMetA').oninput=e=>{$('vMetA').textContent=e.target.value+'°';};
+const PRESETS=[['チェリャビンスク級',19,'stone',19,18],['ツングースカ級',60,'stone',15,45],['1km級',1000,'stone',20,45],['恐竜絶滅級',10000,'stone',20,60],['大きな彗星',40000,'ice',50,45],['月と同じ大きさ',3474000,'stone',12,45]];
+for(const [n,d,t,v,a] of PRESETS){const b=document.createElement('button');b.className='b';b.textContent=n;b.onclick=()=>{$('rMetD').value=Math.log10(d);$('sMetT').value=t;$('rMetV').value=v;$('rMetA').value=a;for(const id of ['rMetD','rMetV','rMetA'])$(id).oninput({target:$(id)});};$('metPresets').appendChild(b);}
+let armed=false;
+$('bAim').onclick=()=>{if(earthGone){log('地球がありません。「全部最初に戻す」を押してください。');return;}armed=true;setView('earth');setMenu(false);showHint('地球をクリックすると、そこに隕石が落ちます（Escでやめる）');};
+$('bRandom').onclick=()=>{if(earthGone)return;setView('earth');setMenu(false);const u=Math.random(),v=.5+Math.asin(Math.random()*2-1)/Math.PI;launchMeteor(u,v);};
+$('bFlare').onclick=()=>{startFlare(+$('sFlare').value);setMenu(false);};
+$('bReset').onclick=()=>resetAll();
+
+// クリック（天体選択・隕石の目標）
+const ray=new THREE.Raycaster();const ndc=new THREE.Vector2();let downXY=null;
+canvas.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY];if(drawer.classList.contains('open'))setMenu(false);});
+canvas.addEventListener('pointerup',e=>{if(!downXY||Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])>6)return;
+ const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
+ if(view==='earth'){if(!armed||earthGone)return;const h=ray.intersectObject(earthMesh)[0];if(h&&h.uv){armed=false;showHint('');launchMeteor(h.uv.x,h.uv.y);}return;}
+ const hits=ray.intersectObjects(meshes.filter(m=>m.visible),false);
+ if(hits.length){let o=hits[0].object;while(o&&!o.userData.body)o=o.parent;if(o){selected=o.userData.body;$('selBody').value=selected.key;syncBodyUI();
+  if(selected===EARTH&&e.detail>=2)setView('earth');}}});
+canvas.addEventListener('dblclick',()=>{if(view==='sys'&&selected===EARTH)setView('earth');});
+
+// =============== 隕石を落とす ===============
+const MET={active:false,t:0,u:0,v:0,start:new THREE.Vector3(),end:new THREE.Vector3(),params:null,fx:0,res:null};
+function uvToLocal(u,v,r){ // three.js の SphereGeometry の UV と同じ向き
+ const phi=u*Math.PI*2,theta=(1-v)*Math.PI;return new THREE.Vector3(-r*Math.cos(phi)*Math.sin(theta),r*Math.cos(theta),r*Math.sin(phi)*Math.sin(theta));}
+function isOceanAt(u,v){const i=Math.min(TW-1,Math.floor(u*TW)),j=Math.min(TH-1,Math.floor((1-v)*TH));return ELEV[j*TW+i]<=(seaLevel()??-7000*(1-C.ocean))&&C.ocean>.2;}
+function launchMeteor(u,v){
+ const Lm=metD(),type=$('sMetT').value,vk=+$('rMetV').value,ang=+$('rMetA').value;
+ const n=uvToLocal(u,v,1).normalize();
+ const t=new THREE.Vector3(0,1,0).cross(n);if(t.lengthSq()<1e-6)t.set(1,0,0);t.normalize();
+ const a=ang*Math.PI/180;const incoming=n.clone().multiplyScalar(Math.sin(a)).add(t.multiplyScalar(Math.cos(a))).normalize();
+ MET.end.copy(n).multiplyScalar(ER);MET.start.copy(MET.end).addScaledVector(incoming,60);
+ MET.active=true;MET.t=0;MET.u=u;MET.v=v;MET.params={Lm,type,vk,ang,ocean:isOceanAt(u,v)};
+ metMesh.visible=true;metTrail.visible=true;metMesh.scale.setScalar(Math.max(.6,Math.min(6,Math.log10(Lm)-.5)));
+}
+function impactNow(){
+ const p=MET.params;const res=impactCalc(p.Lm,p.type,p.vk,p.ang,p.ocean);MET.res=res;
+ metMesh.visible=false;metTrail.visible=false;
+ const n=MET.end.clone().normalize();fxU.dir.value.copy(n);
+ const kmToRad=km=>Math.min(Math.PI,km/6371);
+ MET.fx=1;MET.ringMax=kmToRad(res.r1);MET.capMax=kmToRad(Math.max(res.fireball,res.burn*.5));
+ flashSpr.position.copy(n).multiplyScalar(ER*1.05);flashSpr.visible=true;flashSpr.scale.setScalar(Math.min(60,4+Math.log10(res.E)*1.2));
+ const lat=(MET.v-.5)*180,lon=(MET.u-.5)*360;
+ const where=`緯度${Math.abs(lat).toFixed(0)}°${lat>=0?'N':'S'} 経度${Math.abs(lon).toFixed(0)}°${lon>=0?'E':'W'}${p.ocean?'（海）':'（陸）'}`;
+ const nm={ice:'氷の',stone:'岩石の',iron:'鉄の'}[p.type];
+ let h=`<b>☄ ${fmtKm(p.Lm/1000)}の${nm}隕石が衝突</b>（${p.vk} km/s・${p.ang}°）<br>${where}<br>エネルギー: ${fmtE(res.E)}<br>`;
+ if(res.destroy){h+='<b style="color:var(--bad)">地球の重力で結びつく力より大きなエネルギー。地球は砕け散りました。</b>';log(h);destroyEarth();return;}
+ if(res.airburst)h+=`大気中で爆発（高度 約${res.alt.toFixed(0)} km）。クレーターはできません。<br>`;
+ else{h+=`クレーター: 直径 ${fmtKm(res.crater/1000)}<br>地震: マグニチュード ${res.quake.toFixed(1)}<br>`;
+  if(res.tsunami)h+=`津波: 100km先で高さ 約${Math.round(res.tsunami)} m<br>`;
+  if(res.crater<8e6)craters.push({u:MET.u,v:MET.v,km:res.crater/1000,glow:1});}
+ h+=`火の玉の半径: ${fmtKm(res.fireball)}<br>大やけどをする範囲: ${fmtKm(res.burn)}<br>建物が倒れる範囲: ${fmtKm(res.r5)}<br>窓ガラスが割れる範囲: ${fmtKm(res.r1)}<br>`;
+ h+=`<b>${extinctionText(res.E)}</b>`;
+ if(res.dust>.05)h+=`<br>ちりで太陽の光が約${Math.round(res.dust*100)}%さえぎられます（衝突の冬）。`;
+ log(h);
+ C.dust=1-(1-C.dust)*(1-res.dust);C.T+=res.dT;C.ocean=Math.max(0,C.ocean-res.ocean);C.molten=Math.max(C.molten,res.molten);
+ EARTH.extra+=res.m/MSUN;
+ paintNow=true;
+}
+function destroyEarth(){
+ earthGone=true;EARTH.alive=false;earthGroup.visible=false;atmo.visible=false;aurora.visible=false;magLines.visible=false;
+ const p=debGeo.attributes.position.array;
+ for(let i=0;i<DEBN;i++){const v=new THREE.Vector3(Math.random()*2-1,Math.random()*2-1,Math.random()*2-1).normalize();const r=Math.random()*ER;
+  p[i*3]=v.x*r;p[i*3+1]=v.y*r;p[i*3+2]=v.z*r;const s=.05+Math.random()*.25;debVel[i*3]=v.x*s;debVel[i*3+1]=v.y*s;debVel[i*3+2]=v.z*s;}
+ debGeo.attributes.position.needsUpdate=true;debris.visible=true;
+ // 太陽系では破片の重さは残る（月は太陽のまわりを回りはじめる）
+ refreshBodySelect();
+}
+
+// =============== 太陽フレア ===============
+function startFlare(X){
+ if(!SUN.alive||(SUN.stage!=='ms'&&SUN.stage!=='giant')){log(`太陽は今${SUN.alive?stageName(SUN):'存在しない'}ので、フレアは起きません（フレアは恒星の表面の磁場が起こす現象です）。`);return;}
+ if(view!=='sys')setView('sys');
+ const f=flareCalc(X);
+ const sp=$('sSpeed');if(+sp.value>.125)sp.value='0.125';
+ // 方向
+ const toE=EARTH.alive?new THREE.Vector3(EARTH.x-SUN.x,EARTH.y-SUN.y,EARTH.z-SUN.z).normalize():new THREE.Vector3(1,0,0);
+ let dir=toE.clone();
+ if(!$('cAim').checked){do{dir.set(Math.random()*2-1,(Math.random()*2-1)*.3,Math.random()*2-1).normalize();}while(dir.dot(toE)>.7);}
+ CME.active=true;CME.r=.005;CME.v=f.v*86400/AU_KM;CME.X=X;CME.hitDone=false;CME.dir.copy(dir);CME.flash=1;
+ CME.dirs=[];const half=Math.min(.9,.35+.08*Math.log10(Math.max(X,.1)*10));
+ for(let i=0;i<600;i++){let d;do{d=new THREE.Vector3(Math.random()*2-1,Math.random()*2-1,Math.random()*2-1).normalize();}while(d.angleTo(dir)>half*Math.random()**.5);
+  CME.dirs.push([d.x,d.y,d.z,.8+Math.random()*.35]);}
+ CME.half=half;cmePts.visible=true;
+ C.lumBoost=Math.max(C.lumBoost,f.E/(3.8e26*3600));
+ const scale=['','R1（弱い）','R2','R3（強い）','R4（とても強い）','R5（極端）'][f.R];
+ let h=`<b>💥 太陽フレア発生（${X>=1?'X'+fmtNum(X):'M'+Math.round(X*10)}級）</b><br>エネルギー 約${f.E.toExponential(1).replace('e+','×10^')} J<br>`;
+ h+=`約8分20秒後: X線が地球に届き、昼側の短波無線が途絶（電波障害 ${scale}）。<br>`;
+ h+=`CMEの速さ: 約${Math.round(f.v)} km/s → 地球まで約${(1/CME.v*24).toFixed(0)}時間${$('cAim').checked?'':'（地球からそれた方向）'}`;
+ if(X>=1000)h+=`<br>スーパーフレア: 太陽の明るさが一時的に約${(C.lumBoost*100).toPrecision(2)}%上がりました（気温への影響はほぼありません）。`;
+ log(h);
+}
+function stormHit(){
+ const X=CME.X;const v=CME.v*AU_KM/86400;const s=stormCalc(X,v);
+ C.storm=Math.min(1,.25+Math.abs(s.dst)/900);C.stormLat=s.lat;C.comp=Math.max(.35,Math.min(1,s.rmp/10));
+ C.ozoneLoss=1-(1-C.ozoneLoss)*(1-s.ozone);
+ if(C.bField<.3)C.P*=1-Math.min(.2,1e-4*Math.sqrt(X)*(.3-C.bField)*10);
+ let h=`<b>🌐 CMEが地球に到着 → 磁気嵐</b><br>磁気嵐の強さ（Dst）: ${Math.round(s.dst)} nT${Math.abs(s.dst)>800?'（キャリントン・イベント級）':''}<br>`;
+ h+=s.rmp>0?`磁気圏が地球半径の${s.rmp.toFixed(1)}倍まで押しつぶされる（ふだんは約10倍）<br>`:'磁場が無いので、プラズマが大気に直接ぶつかります<br>';
+ h+=s.lat>0?`オーロラが緯度${s.lat.toFixed(0)}°付近まで見える${s.lat<40?'（日本でも見える）':''}<br>`:'';
+ const d=Math.abs(s.dst);
+ h+=d>800?'送電網が広い範囲で壊れ、大停電。変圧器の交換に何か月もかかる。人工衛星の多くが故障、GPSも使えない。<br>':
+    d>300?'一部の地域で停電。人工衛星の故障やGPSのずれが起きる。<br>':d>100?'電力網や人工衛星に軽い影響。<br>':'生活への影響はほとんどなし。<br>';
+ h+=`オゾン層が約${Math.round(s.ozone*100)}%減少（高エネルギーの粒子が窒素酸化物を作り、オゾンを壊す）<br>`;
+ h+=`宇宙飛行士の被ばく: 約${s.dose<1?(s.dose*1000).toFixed(0)+' mSv':s.dose.toFixed(1)+' Sv'}${s.dose>4?'（命に関わる量）':s.dose>1?'（急性放射線障害のおそれ）':''}`;
+ if(C.bField<.3)h+='<br>磁場が弱いので大気の一部が宇宙にはぎ取られました。';
+ log(h);buildMag();
+ if(view==='sys')setTimeout(()=>setView('earth'),900);
+}
+
+// =============== リセット ===============
+function resetAll(){
+ B.forEach((b,i)=>Object.assign(b,freshBody(DEF[i])));SN.active=false;snPts.visible=false;snFlash.visible=false;CEN=SUN;
+ Object.assign(C,{T:15.3,co2:420,forced:0,ice:.093,ocean:1,P:1,dust:0,ozone:300,ozoneLoss:0,bField:1,holeLat:-80,holeLon:0,holeSize:20,holeDepth:.6,molten:0,storm:0,stormLat:67,comp:1,lumBoost:0});
+ earthGone=false;earthGroup.visible=true;atmo.visible=true;aurora.visible=true;magLines.visible=$('cMagV').checked;debris.visible=false;craters.length=0;
+ CME.active=false;cmePts.visible=false;simDays=0;
+ initOrbits();accel();resetTrails();
+ setCO2UI();$('rForce').value=0;$('rForce').oninput({target:$('rForce')});$('rMag').value=100;$('rMag').oninput({target:$('rMag')});
+ $('rOz').value=300;$('rHLat').value=-80;$('rHLon').value=0;$('rHSize').value=20;$('rHDepth').value=60;for(const [r,o,f] of ozIn)$(o).textContent=f($(r).value);
+ selected=EARTH;refreshBodySelect();paintNow=true;logEl.innerHTML='';log('最初の状態に戻しました。');
+}
+
+// =============== 状態パネル ===============
+function updatePanel(){
+ const rows=[];
+ if(earthGone){rows.push(['地球','消滅']);}
+ else{
+  const d=distAU(EARTH),S=insolation(),g=gravity()/9.81,sl=seaLevel(),du=ozoneDU();
+  const yr=orbitOf(EARTH).period;
+  const teq=eqTemp();
+  rows.push(['平均気温',`${C.T.toFixed(1)} °C`],['（このままだと落ち着く気温）',`${teq.toFixed(1)} °C`],['太陽からの距離',`${d.toFixed(3)} AU`],
+   ['届く太陽の光',`${S.toFixed(0)} W/m²（今の${(S/1361*100).toFixed(0)}%）`],['1年の長さ',yr===Infinity?'太陽系から飛び出す軌道':`${yr.toFixed(0)} 日`],
+   ['氷におおわれた面積',`${(C.ice*100).toFixed(0)} %`],['海面の変化',sl===null?'海が減っている':`${sl>=0?'+':''}${sl.toFixed(0)} m`],['海の量',`${(C.ocean*100).toFixed(0)} %`],
+   ['気圧',`${totalP().toPrecision(3)} 気圧`],['水の沸点',`${boilPoint().toFixed(0)} °C`],['重力',`${g.toFixed(2)} 倍（脱出速度 ${vEsc().toFixed(1)} km/s）`],
+   ['オゾン層',`${du.toFixed(0)} DU`],['紫外線（UV指数・中緯度）',`${uvIndex(du).toFixed(1)}`],['ホールの中の紫外線',`${uvIndex(du*(1-C.holeDepth)).toFixed(1)}`],
+   ['磁場',`${Math.round(C.bField*100)} %`],['ちりで遮られる光',`${(C.dust*100).toFixed(0)} %`],['太陽の明るさ',`${(sunLum()*100).toPrecision(3)} %`]);
+ }
+ $('stTable').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+ $('effList').innerHTML=effects().map(([lv,s])=>`<li class="${lv==='g'?'':lv}">${s}</li>`).join('');
+ const b=selected;
+ if(b&&b.alive){
+  let s=`<h3>選択中の天体: ${b.n}（${stageName(b)}）</h3><table class="st"><tr><td>質量</td><td>太陽の${fmtM(massOf(b))}倍</td></tr>`;
+  const L=lumOf(b);if(L>0)s+=`<tr><td>明るさ</td><td>太陽の${fmtM(L)}倍</td></tr>`;
+  if(b!==CEN){const o=orbitOf(b);
+   s+=`<tr><td>${o.p.n}からの距離</td><td>${o.r.toFixed(3)} AU</td></tr><tr><td>公転の速さ</td><td>${o.v.toFixed(1)} km/s</td></tr>`;
+   if(o.bound){const pd=o.period;s+=`<tr><td>公転周期</td><td>${pd<730?pd.toFixed(1)+' 日':(pd/365.25).toFixed(1)+' 年'}</td></tr>`+
+    `<tr><td>軌道のゆがみ（離心率）</td><td>${o.e.toFixed(3)}${o.e<.05?'（ほぼ円）':o.e>.5?'（細長い）':''}</td></tr>`+
+    `<tr><td>いちばん近い／遠い距離</td><td>${(o.a*(1-o.e)).toFixed(2)}〜${(o.a*(1+o.e)).toFixed(2)} AU</td></tr>`;}
+   else s+=`<tr><td>軌道</td><td style="color:var(--bad)">重力で引き止められず、飛び出していく</td></tr>`;
+   if(b.stage==='planet'&&!b.parent){const S=insolationAt(b);const Te=Math.pow(Math.max(S,1e-3)*(1-(b.alb??.3))/(4*SIGMA),.25)-273.15+(b.gh||0);s+=`<tr><td>推定の平均気温</td><td>${Te.toFixed(0)} °C</td></tr>`;}}
+  $('selInfo').innerHTML=s+'</table>';
+ }else $('selInfo').innerHTML='';
+}
+// 太陽系から飛び出した天体を知らせる
+function checkEscapes(){
+ for(const b of B){if(!b.alive||b===CEN)continue;
+  if(b===VIS){const d=distAU(b);if(d>150&&!b.esc){b.esc=true;log(`${b.n}は太陽系を通り過ぎ、去っていきました。`);}if(d>400){b.alive=false;refreshBodySelect();}continue;}
+  if(b.stage!=='planet'&&b.stage!=='bd')continue;
+  const o=orbitOf(b);
+  if(!b.esc&&!o.bound&&o.r>35&&o.p===CEN){b.esc=true;
+   log(`<b>🚀 ${b.n}が重力を振り切り、${o.v.toFixed(1)} km/sで${CEN.n}から飛び出していきます。</b> 二度と戻ってきません。`);}
+  if(b.esc&&o.r>400&&b!==EARTH){b.alive=false;refreshBodySelect();}}
+}
+
+// =============== スロー再生 ===============
+// 直前の数秒を記録しておき、とんでもない速さで天体が飛ばされたら、その瞬間をゆっくり再生する
+const REC=[],RECMAX=420;
+const RP={on:false,pending:null,idx:0,end:0,subject:null,cool:0,prevView:'sys',state:null,cen:null,snR:0,dist:30};
+function record(){const pos=new Float64Array(B.length*3);B.forEach((b,i)=>{pos[i*3]=b.x;pos[i*3+1]=b.y;pos[i*3+2]=b.z;});
+ REC.push({pos,alive:B.map(b=>b.alive),cen:B.indexOf(CEN),sn:SN.active?SN.r:-1});if(REC.length>RECMAX)REC.shift();}
+function detectFling(now){
+ if(RP.on||RP.pending||now<RP.cool||!$('cSlow').checked)return;
+ for(const b of B){if(!b.alive||b===CEN)continue;
+  const v=Math.hypot(b.vx-CEN.vx,b.vy-CEN.vy,b.vz-CEN.vz)*AU_KM/86400;const prev=b.lastV??v;b.lastV=v;
+  if(b===VIS)continue;
+  const o=orbitOf(b);
+  if((!o.bound&&v>40&&v-prev>3)||v-prev>40||v>300){trigger(b,`${b.n}が 秒速${v.toFixed(0)} km で飛ばされた瞬間`);return;}}
+}
+function trigger(b,text){if(RP.on||RP.pending||!$('cSlow').checked)return;RP.pending={b,text,at:performance.now()+1000,recAt:REC.length-1};}
+function startReplay(){
+ const pd=RP.pending;RP.pending=null;if(REC.length<10)return;
+ RP.idx=Math.max(0,pd.recAt-130);RP.end=REC.length-1;RP.on=true;RP.subject=pd.b;
+ RP.prevView=view;if(view!=='sys')setView('sys');
+ RP.savedTarget=controls.target.clone();RP.savedCam=camera.position.clone();
+ RP.state=B.map(b=>[b.x,b.y,b.z,b.alive]);RP.cen=CEN;RP.snR=SN.r;RP.snA=SN.active;
+ $('rpText').textContent=pd.text;$('replay').style.display='flex';$('stage').classList.add('cine');
+}
+function endReplay(){
+ if(!RP.on)return;RP.on=false;
+ B.forEach((b,i)=>{const s=RP.state[i];b.x=s[0];b.y=s[1];b.z=s[2];b.alive=s[3];});CEN=RP.cen;SN.r=RP.snR;SN.active=RP.snA;
+ controls.target.copy(RP.savedTarget);camera.position.copy(RP.savedCam);
+ if(RP.prevView!=='sys')setView(RP.prevView);
+ $('replay').style.display='none';$('stage').classList.remove('cine');RP.cool=performance.now()+20000;
+}
+$('bSkip').onclick=endReplay;
+function replayStep(dtR){
+ RP.idx+=dtR*60*.3; // 約3分の1の速さ
+ if(RP.idx>=RP.end){endReplay();return;}
+ const k=Math.floor(RP.idx),f=RP.idx-k,a=REC[k],c=REC[Math.min(k+1,RP.end)];
+ B.forEach((b,i)=>{b.x=a.pos[i*3]+(c.pos[i*3]-a.pos[i*3])*f;b.y=a.pos[i*3+1]+(c.pos[i*3+1]-a.pos[i*3+1])*f;b.z=a.pos[i*3+2]+(c.pos[i*3+2]-a.pos[i*3+2])*f;b.alive=a.alive[i];});
+ CEN=B[a.cen]||CEN;if(a.sn>=0){SN.r=a.sn+(Math.max(c.sn,0)-a.sn)*f;SN.active=true;}else SN.active=false;
+ // カメラが主役を追いかける
+ const s=RP.subject;if(s&&s.alive){visPos(s,v3);const off=camera.position.clone().sub(controls.target);
+  off.setLength(off.length()+(RP.dist-off.length())*.05);controls.target.lerp(v3,.15);camera.position.copy(controls.target).add(off);}
+}
+
+// =============== メインループ ===============
+let paintNow=true,lastPaint=0,lastKey='',last=performance.now(),panelT=0,trailAcc=0;
+const v3=new THREE.Vector3();
+function frame(now){
+ const dtR=Math.min(.05,(now-last)/1000);last=now;
+ let days=0;
+ if(RP.on)replayStep(dtR);
+ else{
+  const speed=+$('sSpeed').value;days=speed*dtR;
+  // 重力計算（細かく分けて進める）
+  let rem=days,steps=0,hmax=maxDt();
+  while(rem>1e-12&&steps<2500){const h=Math.min(hmax,rem);physStep(h);rem-=h;steps++;if(steps%25===0)hmax=maxDt();}
+  if(rem>1e-12)days-=rem; // 計算が追いつかないときは時間をゆっくり進める
+  simDays+=days;climateStep(days);updateStars(days/365.25);updateCenter();
+  trailAcc+=days;if(trailAcc>Math.max(.5,speed/30)){trailAcc=0;B.forEach((b,i)=>{if(b.alive&&b!==CEN)pushTrail(i,b);});}
+  if(SN.active){SN.r+=SN.v*days;
+   if(SN.E>0)for(const b of B){if(!b.alive||SN.hit.has(b))continue;const d=Math.hypot(b.x-SN.x,b.y-SN.y,b.z-SN.z);if(d<=SN.r){SN.hit.add(b);snHit(b,d);}}
+   if(SN.r>(SN.nebula?3:60))SN.active=false;}
+  // CME
+  if(CME.active){CME.r+=CME.v*days;
+   const p=cmeGeo.attributes.position.array;
+   for(let i=0;i<600;i++){const d=CME.dirs[i],r=CME.r*d[3];visAU(SUN.x+d[0]*r,SUN.y+d[1]*r,SUN.z+d[2]*r,v3);p[i*3]=v3.x;p[i*3+1]=v3.y;p[i*3+2]=v3.z;}
+   cmeGeo.attributes.position.needsUpdate=true;cmePts.material.opacity=Math.max(.15,.9-CME.r*.15);
+   if(!CME.hitDone&&EARTH.alive){const de=distAU(EARTH,SUN);if(CME.r>=de){CME.hitDone=true;const toE=new THREE.Vector3(EARTH.x-SUN.x,EARTH.y-SUN.y,EARTH.z-SUN.z).normalize();
+    if(toE.angleTo(CME.dir)<CME.half)stormHit();else log('CMEは地球をそれて通り過ぎました。');}}
+   if(CME.r>40){CME.active=false;cmePts.visible=false;}}
+  if(CME.flash>0){CME.flash-=dtR*.6;flareSpr.visible=true;const d=CME.dir;visAU(SUN.x+d.x*.004,SUN.y+d.y*.004,SUN.z+d.z*.004,v3);
+   flareSpr.position.copy(v3).setLength(visRadius(SUN)*1.05);const s=Math.min(30,6+Math.log10(CME.X*10+1)*4)*Math.max(0,CME.flash);flareSpr.scale.set(s,s,1);flareSpr.material.opacity=Math.max(0,CME.flash);}
+  else flareSpr.visible=false;
+  record();detectFling(now);
+  if(RP.pending&&now>=RP.pending.at)startReplay();
+ }
+ // 超新星・星雲のガスの見た目
+ if(SN.active){const p=snGeo.attributes.position.array;
+  for(let i=0;i<900;i++){const d=SN.dirs[i],r=SN.r*d[3];visAU(SN.x+d[0]*r,SN.y+d[1]*r,SN.z+d[2]*r,v3);p[i*3]=v3.x;p[i*3+1]=v3.y;p[i*3+2]=v3.z;}
+  snGeo.attributes.position.needsUpdate=true;snPts.visible=true;snPts.material.color.set(SN.nebula?0x7fffd0:0xbfd8ff);snPts.material.opacity=Math.max(.1,.95-Math.sqrt(SN.r)*.12);}
+ else snPts.visible=false;
+ if(SN.flash>0){SN.flash-=dtR*(RP.on?.1:.35);snFlash.visible=view==='sys';visAU(SN.x,SN.y,SN.z,v3);snFlash.position.copy(v3);const s=(SN.nebula?15:55)*Math.max(0,SN.flash);snFlash.scale.set(s,s,1);snFlash.material.opacity=Math.min(.75,SN.flash);}
+ else snFlash.visible=false;
+
+ if(view==='sys')renderSys(dtR,now);else renderEarth(dtR,now,days);
+ // 地球の見た目を描き直す（変化があったときだけ）
+ const key=[C.T.toFixed(0),C.ocean.toFixed(2),C.molten.toFixed(2),C.ice.toFixed(2),craters.length].join();
+ if((paintNow||key!==lastKey)&&now-lastPaint>500){paintEarth();lastKey=key;paintNow=false;lastPaint=now;}
+ controls.update();
+ panelT+=dtR;if(panelT>.25){panelT=0;updatePanel();if(!RP.on)checkEscapes();stageUI();$('clock').textContent=clockText();}
+ requestAnimationFrame(frame);
+}
+function renderSys(dtR,now){
+ const tt=now/1000;
+ meshes.forEach((m,i)=>{const b=B[i];m.visible=b.alive;if(!b.alive){labels[i].style.display='none';trails[i].line.visible=false;return;}
+  trails[i].line.visible=b!==CEN&&!RP.on;visPos(b,m.position);m.scale.setScalar(visRadius(b));m.rotation.y+=dtR*.25;
+  // 天体の種類で見た目を変える
+  const st=b.stage,L=lumOf(b),u=m.userData;
+  if(st==='planet'){m.material=u.std;u.glow.visible=false;}
+  else if(st==='bh'){m.material=blackMat;u.glow.visible=false;}
+  else{m.material=u.star;const c=starColorOf(b);u.star.uniforms.col.value.copy(c);u.star.uniforms.t.value=tt;u.star.uniforms.gran.value=st==='giant'?.45:1;
+   u.glow.visible=true;u.glow.material.color.copy(c);const gs=st==='giant'?1.6:st==='bd'?1.8:st==='wd'||st==='ns'?3.5:2.1;u.glow.scale.set(gs,gs,1);}
+  u.disk.visible=u.photon.visible=st==='bh';if(st==='bh')u.disk.material.uniforms.t.value=tt;
+  if(u.ring)u.ring.visible=st==='planet';
+  u.light.intensity=L>0?3.4*Math.min(3,Math.pow(L,.25)):0;if(L>0)u.light.color.copy(starColorOf(b));
+  labels[i].textContent=b.n+(st==='planet'||b===SUN&&st==='ms'?'':`（${stageName(b)}）`);});
+ const r=canvas.getBoundingClientRect();
+ meshes.forEach((m,i)=>{if(!B[i].alive)return;v3.copy(m.position);v3.y+=visRadius(B[i]);v3.project(camera);const lb=labels[i];
+  if(v3.z>1){lb.style.display='none';return;}lb.style.display='';lb.style.left=((v3.x+1)/2*r.width)+'px';lb.style.top=((1-v3.y)/2*r.height)+'px';lb.classList.toggle('sel',B[i]===selected||B[i]===RP.subject&&RP.on);});
+ renderPass.scene=sys;bloom.strength=.7;bloom.threshold=.88;composer.render();
+}
+function renderEarth(dtR,now,days){
+ const src=brightest(EARTH);
+ if(EARTH.alive&&src){sunDirE.set(src.x-EARTH.x,0,src.z-EARTH.z).normalize();}
+ eSun.visible=!!src;eLight.position.copy(sunDirE).multiplyScalar(100);eSun.position.copy(sunDirE).multiplyScalar(900);eSun.material.color.copy(sunColor());
+ eLight.intensity=3*Math.min(2.5,Math.pow(insolation()/1361*(1-C.dust),.5));
+ earthGroup.rotation.y+=Math.min(days,.02)*Math.PI*2;clouds.rotation.y+=Math.min(days,.02)*Math.PI*.4+dtR*.004;
+ clouds.material.opacity=.9*C.ocean*(1-Math.min(1,C.molten*2))*(C.T>-30?1:.3);
+ // 大気
+ const P=totalP();atmoU.str.value=Math.min(2.2,.15+.9*Math.pow(Math.min(P,3),.5));atmoU.sun.value.copy(sunDirE);
+ atmoU.col.value.setRGB(.3+.5*C.dust+(C.ocean<1?.4:0),.55-.2*C.dust,1-.7*C.dust-(C.ocean<1?.5:0));
+ // オゾン
+ ozU.sun.value.copy(sunDirE);ozU.dens.value=Math.min(2,ozoneDU()/300);ozU.hdepth.value=C.holeDepth;ozU.hsize.value=Math.max(.001,C.holeSize*Math.PI/180);
+ const hl=C.holeLat*Math.PI/180,ho=C.holeLon*Math.PI/180;ozU.hole.value.copy(uvToLocal(ho/(2*Math.PI)+.5,hl/Math.PI+.5,1)).normalize();
+ // オーロラ
+ auU.inten.value=C.storm*(C.bField>.05?1:0);auU.lat.value=C.stormLat*Math.PI/180;auU.t.value=now/1000;
+ // 隕石
+ if(MET.active){MET.t+=dtR/1.6;const t=Math.min(1,MET.t),e=t*t;metMesh.position.lerpVectors(MET.start,MET.end,e);
+  const tp=trailGeo.attributes.position.array;const back=MET.start.clone().sub(MET.end).normalize().multiplyScalar(6+12*t);
+  tp[0]=metMesh.position.x;tp[1]=metMesh.position.y;tp[2]=metMesh.position.z;tp[3]=metMesh.position.x+back.x;tp[4]=metMesh.position.y+back.y;tp[5]=metMesh.position.z+back.z;trailGeo.attributes.position.needsUpdate=true;
+  if(t>=1){MET.active=false;impactNow();}}
+ if(MET.fx>0){MET.fx-=dtR/3;const k=1-MET.fx;fxU.ring.value=MET.ringMax*Math.min(1,k*1.4);fxU.ringA.value=Math.max(0,MET.fx)*1.2;
+  fxU.cap.value=MET.capMax*Math.min(1,k*3);fxU.capA.value=Math.max(0,MET.fx);flashSpr.material.opacity=Math.max(0,MET.fx*1.5-.5);if(MET.fx<=0){flashSpr.visible=false;fxU.ringA.value=0;fxU.capA.value=0;}}
+ for(const c of craters)if(c.glow>0){c.glow=Math.max(0,c.glow-dtR*.15);paintNow=paintNow||((now|0)%5===0);}
+ if(debris.visible){const p=debGeo.attributes.position.array;for(let i=0;i<DEBN*3;i++)p[i]+=debVel[i]*dtR*20;debGeo.attributes.position.needsUpdate=true;}
+ renderPass.scene=es;bloom.strength=.45;bloom.threshold=.85;composer.render();
+}
+// 惑星の模様を少しずつ作る（読み込みで固まらないように）
+function loadPlanetTextures(){
+ const u=meshes[B.indexOf(EARTH)].userData;u.std.map=earthTex;u.std.color.set(0xffffff);u.std.needsUpdate=true;
+ const keys=['jupiter','saturn','mars','venus','mercury','moon','uranus','neptune','visitor'];let i=0;
+ const next=()=>{if(i>=keys.length)return;const k=keys[i++];const m=meshes[B.indexOf(BK[k])].userData;m.std.map=planetTex(k);m.std.color.set(0xffffff);m.std.needsUpdate=true;setTimeout(next,40);};
+ setTimeout(next,200);
+}
+
+// =============== 開始 ===============
+initOrbits();accel();
+setCO2UI();$('rForce').oninput({target:$('rForce')});$('rMag').oninput({target:$('rMag')});
+for(const id of ['rMetD','rMetV','rMetA'])$(id).oninput({target:$(id)});
+refreshBodySelect();buildMag();
+camera.position.copy(camSave.sys.p);controls.target.copy(camSave.sys.t);setView('sys');resize();paintEarth();loadPlanetTextures();
+log('ようこそ。右上の「メニュー」から質量・気候・オゾン層・隕石・太陽フレアの実験ができます。地球をダブルクリックすると地球ビューになります。');
+requestAnimationFrame(frame);
+window.__space={B,C,BK,impactCalc,stormCalc,eqTemp,climateStep,effects,launchMeteor,startFlare,setView,massOf,lumOf,stageName,launchVisitor,orbitOf,frame,camera,controls,meshes,earthGroup,get CEN(){return CEN;}};
+</script>
+</body>
+</html>
