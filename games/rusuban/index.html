@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>るすばん（試作）</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#ddd;font-family:"Yu Gothic","Meiryo",sans-serif;overflow:hidden;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;pointer-events:none;text-shadow:0 0 4px #000,0 0 2px #000}
+#clock{top:14px;right:18px;font:700 28px "Consolas",monospace;color:#cfe;letter-spacing:2px}
+#stats{top:50px;right:18px;font-size:13px;color:#9ab;text-align:right;line-height:1.5}
+#items{bottom:16px;right:18px;font-size:15px;text-align:right;line-height:1.7}
+#fearwrap{bottom:18px;left:18px;width:170px}
+#fearwrap .lbl{font-size:12px;color:#a88}
+#fearbar,#breathbar{height:6px;background:#2a1111;margin-top:3px;border-radius:3px;overflow:hidden}
+#fearbar i{display:block;height:100%;width:0;background:#c33}
+#breathwrap{margin-top:8px;display:none}
+#stambar{height:6px;background:#1a2412;margin-top:3px;border-radius:3px;overflow:hidden}
+#stambar i{display:block;height:100%;width:100%;background:#9c6}
+#breathbar{background:#112}
+#breathbar i{display:block;height:100%;width:100%;background:#6af}
+#prompt{bottom:22%;left:0;right:0;text-align:center;font-size:17px;color:#fff}
+#aim{top:50%;left:50%;width:4px;height:4px;margin:-2px;background:#fff8;border-radius:50%}
+#toast{top:70px;left:18px;font-size:15px;line-height:1.6;max-width:55vw}
+#toast div{background:#000a;padding:4px 10px;margin-bottom:4px;border-left:3px solid #c55;animation:fade 4.5s forwards}
+#toast div.msg{border-color:#5ac}
+@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,rgba(70,0,0,.95) 100%);opacity:0}
+#hideov{position:fixed;inset:0;pointer-events:none;display:none;background:linear-gradient(#000 0 41%,rgba(0,0,0,.15) 41% 51%,#000 51%)}
+.screen{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;z-index:10}
+.screen h1{font-size:40px;letter-spacing:8px;margin:0 0 6px;color:#e9d9b8}
+.screen p{max-width:640px;line-height:1.8;color:#bbb;margin:6px 0}
+.screen small{color:#889}
+button{background:#7a1f1f;color:#fff;border:0;padding:12px 34px;font-size:18px;cursor:pointer;margin-top:18px;letter-spacing:4px;font-family:inherit}
+button:hover{background:#a02a2a}
+button:disabled{background:#333;color:#777;cursor:default}
+table{border-collapse:collapse;margin:10px auto;color:#bbb;font-size:14px;text-align:left}
+td{padding:3px 12px;border-bottom:1px solid #333}
+td:first-child{color:#e9d9b8;white-space:nowrap}
+#phone{position:fixed;right:30px;top:50%;transform:translateY(-50%);width:320px;max-height:80vh;background:#10151c;border:3px solid #444;border-radius:22px;padding:14px;display:none;z-index:8;box-shadow:0 0 40px #000}
+#phone h3{margin:0 0 8px;font-size:14px;color:#7ac;text-align:center}
+#msgs{max-height:48vh;overflow:auto;font-size:13px;line-height:1.5}
+#msgs div{background:#1d2733;border-radius:10px;padding:6px 10px;margin-bottom:6px}
+#msgs div.u{background:#3a1c1c;color:#f99}
+#msgs b{display:block;font-size:11px;color:#89a;font-weight:400}
+#phone button{width:100%;padding:8px;font-size:14px;margin-top:8px;letter-spacing:1px}
+#goal{top:14px;left:50%;transform:translateX(-50%);font-size:15px;color:#fff;background:#000a;padding:6px 16px;border-radius:4px;border-bottom:2px solid #c55;max-width:62vw;text-align:center}
+#help{bottom:70px;left:18px;font-size:12px;color:#9ab;line-height:1.7;display:none;background:#0009;padding:8px 12px;border-radius:4px}
+#grain{position:fixed;inset:-40px;pointer-events:none;opacity:.09;mix-blend-mode:overlay;animation:gr .6s steps(5) infinite}
+@keyframes gr{0%{transform:translate(0,0)}20%{transform:translate(-14px,9px)}40%{transform:translate(11px,-12px)}60%{transform:translate(-8px,-6px)}80%{transform:translate(13px,10px)}100%{transform:translate(0,0)}}
+#intro{background:radial-gradient(ellipse at 50% 30%,#2a1c14 0,#0a0706 70%);justify-content:flex-end;padding-bottom:6vh;cursor:pointer}
+#introbox{width:min(760px,92vw);min-height:150px;background:#000b;border:1px solid #5a4a3a;padding:18px 26px;text-align:left}
+#introname{background:#7a1f1f;color:#fff;padding:1px 14px;margin-bottom:8px;font-size:15px;letter-spacing:4px}
+#introtext{font-size:20px;line-height:1.9;color:#eee;min-height:70px}
+#introhint{margin-top:10px;font-size:12px;color:#887;text-align:right;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.3}}
+#rulebox{display:none}
+#rulebox h2{margin:0 0 10px;font-size:22px;color:#ff6a5a;letter-spacing:8px;border-bottom:2px solid #a33;padding-bottom:6px}
+.rule{display:flex;gap:14px;align-items:center;margin:8px 0;animation:pop .35s}
+@keyframes pop{from{transform:translateX(-20px);opacity:0}to{transform:none;opacity:1}}
+.rule .no{width:38px;height:38px;flex:none;border:2px solid #ff6a5a;color:#ff6a5a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+.rule b{font-size:19px;color:#fff;display:block}.rule small{color:#aa9;font-size:13px}
+#scene{font-size:90px;margin-bottom:auto;margin-top:6vh;opacity:.85;filter:drop-shadow(0 0 20px #c85)}
+
+.hcards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.hcard{width:240px;background:#14100d;border:2px solid #4a3a2a;padding:14px 16px;text-align:left;cursor:pointer}
+.hcard.on{border-color:#e9d9b8;background:#241a12;box-shadow:0 0 18px #e9d9b855}
+.hcard h3{margin:0;font-size:22px;color:#e9d9b8;letter-spacing:4px}.hcard .sub{font-size:12px;color:#998;margin-bottom:6px}
+.hcard p{font-size:13px;line-height:1.6;color:#bbb;margin:6px 0}.tag{display:inline-block;font-size:11px;background:#3a1c1c;color:#f99;padding:2px 8px;margin:2px 4px 0 0;border-radius:3px}
+.rolebtns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}.rolebtns button{margin-top:6px;min-width:240px;padding:12px 18px;font-size:16px;letter-spacing:2px}
+.rolebtns small{display:block;font-size:11px;color:#dcc;letter-spacing:0;margin-top:4px}
+#brief{background:radial-gradient(ellipse at 50% 20%,#1a2230 0,#06080c 75%)}
+#brief h2{margin:0 0 6px;color:#7ac;letter-spacing:6px}#brieftext{max-width:680px;line-height:1.8;color:#ccd;margin-bottom:10px}
+#brieflist{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;max-width:900px;width:92vw;max-height:48vh;overflow:auto}
+.bcard{background:#10151c;border:2px solid #34404e;padding:10px 14px;text-align:left;cursor:pointer;font-size:14px;line-height:1.6;color:#ccd}
+.bcard.on{border-color:#6cf;background:#18283a;color:#fff}
+#briefcount{margin-top:10px;color:#9bd}
+#pui{position:fixed;right:10px;top:56px;bottom:10px;width:360px;background:#0b1014ee;border:1px solid #2a3a4a;display:none;flex-direction:column;padding:10px;z-index:6;gap:8px}
+#pui h3{margin:0;font-size:14px;color:#7ac;letter-spacing:3px}
+#pcams{display:flex;flex-wrap:wrap;gap:4px}#pcams button.cam{margin:0;padding:3px 8px;font-size:12px;letter-spacing:0;background:#1a2a3a}#pcams button.cam.on{background:#2f6aa0}
+#pstatus{font-size:13px;color:#bcd}#pfearbar{height:6px;background:#2a1111;border-radius:3px;overflow:hidden;margin:3px 0 4px}#pfear{height:100%;width:0;background:#c55}
+#pchat{flex:1;min-height:80px;overflow:auto;font-size:13px;line-height:1.5;background:#060a0e;padding:6px;border:1px solid #1d2a38}
+#pchat .m{margin-bottom:5px;padding:4px 8px;border-radius:8px;max-width:92%}#pchat .m b{display:block;font-size:10px;color:#89a;font-weight:400}
+#pchat .me{background:#1d4a2a;margin-left:auto}#pchat .kid{background:#26303c}#pchat .sys{background:#3a1c1c;color:#f99;max-width:100%;font-size:12px}
+#padv{display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:32vh;overflow:auto}
+#padv button.adv{margin:0;padding:6px 8px;font-size:11.5px;letter-spacing:0;line-height:1.4;background:#1a2430;text-align:left;font-family:inherit}
+#padv button.adv:hover:not(:disabled){background:#2a4058}#padv button.adv:disabled{opacity:.45}
+#pcall{margin:0;padding:8px;font-size:14px;letter-spacing:1px}
+#cctv{position:fixed;inset:0;pointer-events:none;display:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.18) 2px 3px);box-shadow:inset 0 0 120px #000}
+#cctv .rec{position:absolute;left:18px;bottom:18px;color:#f55;font:700 16px monospace;text-shadow:0 0 4px #000}
+#cctv .rec i{display:inline-block;width:10px;height:10px;background:#f33;border-radius:50%;margin-right:6px;animation:blink 1s infinite}
+#camname{position:absolute;left:18px;top:56px;color:#bfe;font:14px monospace}#camclock{position:absolute;left:18px;bottom:42px;color:#bfe;font:14px monospace}
+body.parent #fearwrap,body.parent #items,body.parent #aim,body.parent #prompt,body.parent #help,body.parent #phone,body.parent #vig,body.parent #hideov{display:none!important}
+body.parent #goal{left:calc(34% - 40px);max-width:34vw;font-size:13px}body.parent #clock{right:392px}body.parent #stats{right:392px}body.parent #toast{top:110px;max-width:40vw}
+#police{top:98px;left:50%;transform:translateX(-50%);font-size:13px;color:#fff;background:#000b;padding:5px 14px;border-radius:4px;border-left:3px solid #58a;max-width:60vw;text-align:center}
+#police.go{border-color:#e83;color:#fc8}#police.ok{border-color:#4c6;color:#9f9}#police.off{border-color:#777;color:#999}
+#todo{left:18px;top:34%;font-size:13px;line-height:1.7;background:#000a;padding:8px 12px;border-radius:4px;color:#ccd;max-width:260px}
+#todo b{color:#e9d9b8;display:block;margin-bottom:2px}#todo .ok{color:#8d8;text-decoration:line-through;opacity:.8}#todo .dim{color:#99a;font-size:11px;margin-top:4px}
+#nightbar{position:fixed;left:0;right:0;top:0;height:4px;background:#1a1a22;pointer-events:none;z-index:5}#nightfill{height:100%;width:0;background:linear-gradient(90deg,#335,#a86)}
+#fade{position:fixed;inset:0;background:#000;opacity:0;transition:opacity 2s ease-in;pointer-events:none;z-index:9}
+#howto{background:radial-gradient(ellipse at 50% 20%,#1c2430 0,#07090d 75%)}#howto h2{color:#7ac;letter-spacing:8px}
+#howtotext{max-width:760px;text-align:left;line-height:1.8;color:#cdd;font-size:15px}#howtotext ol{padding-left:22px}#howtotext li{margin:6px 0}#howtotext b{color:#e9d9b8}
+body.parent #todo{display:none!important}body.parent #police{left:calc(34% - 40px);top:104px;max-width:34vw;transform:none}
+</style>
+<script src="../../guard.js?v=6fd7ce37"></script><script src="../../notice.js?v=6fd7ce37"></script></head>
+<body>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+<div id="hideov"></div>
+<div id="grain"></div>
+<div id="goal" class="hud"></div>
+<div id="help" class="hud">WASD 移動／Shift 走る／C しゃがみ（静か）／E 調べる・隠れる・補強／F 懐中電灯／L 電気／Q ビー玉／左クリック 消火器／Tab スマホ／P 警察を呼ぶ／X 玄関から外へ</div>
+<div id="nightbar"><div id="nightfill"></div></div>
+<div id="fade"></div>
+<div id="police" class="hud"></div>
+<div id="todo" class="hud"></div>
+<div id="clock" class="hud">21:00</div>
+<div id="stats" class="hud"></div>
+<div id="items" class="hud"></div>
+<div id="fearwrap" class="hud"><div class="lbl">♥ こわさ</div><div id="fearbar"><i></i></div>
+  <div id="stamwrap" style="margin-top:8px;display:none"><div class="lbl" style="color:#9c8">スタミナ</div><div id="stambar"><i></i></div></div>
+  <div id="breathwrap"><div class="lbl" style="color:#8ac">息</div><div id="breathbar"><i></i></div></div></div>
+<div id="prompt" class="hud"></div>
+<div id="aim" class="hud"></div>
+<div id="toast" class="hud"></div>
+
+<div id="phone">
+  <h3>📱 スマホ</h3>
+  <div id="msgs"></div>
+  <button id="call110">110番に通報する</button>
+  <button id="closephone">閉じる（Tab）</button>
+</div>
+
+<div id="title" class="screen" style="display:flex">
+  <h1>るすばん</h1>
+  <p>両親は出張で、今夜から5日間ひとり。<br>隣の家が襲われたあと、スマホに届いた——<b style="color:#e88">「次はお前の番だ」</b></p>
+  <p>5日間、毎晩21時から朝の6時まで、この家で生き延びてください。（途中経過は自動で保存されます）<br>まず、出かける両親から「ぜったいのやくそく」を聞きます。</p>
+  <table>
+    <tr><td>W A S D</td><td>移動（Shift：走る　C：しゃがむ＝静か）</td></tr>
+    <tr><td>マウス</td><td>視点　／　左クリック：消火器をふきかけて撃退</td></tr>
+    <tr><td>E</td><td>隠れる・補強する・拾う　（隠れ中は Space 長押しで息を止める）</td></tr>
+    <tr><td>F / L</td><td>懐中電灯 ／ 部屋の電気（明るいと外から見える）</td></tr>
+    <tr><td>Q</td><td>足もとにビー玉をまく（踏むと転ぶ）</td></tr>
+    <tr><td>Tab</td><td>スマホ（メッセージ・110番）</td></tr>
+  </table>
+  <small>ヘッドホン推奨。音がいちばんの手がかりです。</small>
+  <div><button id="contbtn" style="display:none;margin-right:12px">つづきから</button><button id="startbtn">はじめる</button></div>
+  <div><button id="howtobtn" style="background:#2a3a4a;font-size:14px;padding:6px 22px;margin-top:10px">あそびかた</button></div>
+</div>
+
+<div id="intro" class="screen">
+  <div id="scene">🚪</div>
+  <div id="introbox">
+    <div id="introname"></div>
+    <div id="introtext"></div>
+    <div id="rulebox"><h2>ぜったいのやくそく</h2><div id="rulelist"></div></div>
+    <div id="introhint">クリック／Enter で次へ</div>
+  </div>
+</div>
+
+<div id="howto" class="screen"><div id="howtotext"></div><button id="howtoclose">わかった</button></div>
+
+<div id="select" class="screen">
+  <h1 style="font-size:30px">どの家で、だれとして？</h1>
+  <div id="hcards" class="hcards"></div>
+  <div class="rolebtns">
+    <button id="roleson">息子・娘として<small>家にひとり。自分で家を歩いて、身を守る</small></button>
+    <button id="roleparent">親として<small>出張中。見守りカメラとメッセージで、子どもに注意を伝える</small></button>
+  </div>
+  <button id="selback" style="background:#333;font-size:13px;padding:6px 20px">もどる</button>
+</div>
+
+<div id="brief" class="screen">
+  <h2 id="briefname"></h2><div id="brieftext"></div>
+  <div id="briefcount"></div><div id="brieflist"></div>
+  <button id="briefgo">この内容を、電話で伝える</button>
+</div>
+
+<div id="pui">
+  <h3>見守りアプリ</h3>
+  <div id="pcams"></div>
+  <div id="pstatus"><div id="pstate"></div><div id="pfearbar"><div id="pfear"></div></div></div>
+  <div id="pchat"></div>
+  <div id="padv"></div>
+  <button id="pcall">110番に通報する</button>
+</div>
+<div id="cctv"><div id="camname"></div><div id="camclock"></div><div class="rec"><i></i>REC</div></div>
+
+<div id="pause" class="screen"><h1 style="font-size:28px">一時停止</h1><button id="resumebtn">再開</button></div>
+<div id="over" class="screen"><h1 id="overh" style="color:#c44"></h1><p id="overp"></p><button id="overbtn">もう一度</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/MaskPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="js/layouts.js?v=6fd7ce37"></script>
+<script src="js/world.js?v=6fd7ce37"></script>
+<script src="js/game.js?v=6fd7ce37"></script>
+<script src="js/roles.js?v=6fd7ce37"></script>
+<script>(function(){var c=document.createElement("canvas");c.width=c.height=128;var x=c.getContext("2d"),d=x.createImageData(128,128);for(var i=0;i<d.data.length;i+=4){var v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}x.putImageData(d,0,0);document.getElementById("grain").style.backgroundImage="url("+c.toDataURL()+")";})();</script>
+</body>
+</html>
