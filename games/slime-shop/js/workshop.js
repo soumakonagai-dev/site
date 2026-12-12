@@ -188,6 +188,10 @@ const Workshop = (function () {
     const bg = new T.SphereGeometry(1, 40, 28);
     blobBase = Float32Array.from(bg.attributes.position.array);
     blob = new T.Mesh(bg, new T.MeshPhysicalMaterial({ color: 0xeef5fa, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1, envMap: World.env, envMapIntensity: 0.7, bumpMap: noiseTex(), bumpScale: 0, transparent: true }));
+    const jU = World.jelly(blob.material, { core: 0.78, rim: 0.7 }); blob.material.depthWrite = false; blob.renderOrder = 2;
+    const inB = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false });
+    for (let i = 0; i < 10; i++) { const ib = new T.Mesh(new T.SphereGeometry(1, 8, 6), inB); ib.scale.setScalar(0.04 + (i * 37 % 7) * 0.012); const an = i * 2.4, rd = 0.2 + (i * 13 % 5) * 0.11; ib.position.set(Math.cos(an) * rd, -0.45 + (i * 29 % 9) * 0.1, Math.sin(an) * rd * 0.85); ib.renderOrder = 3; blob.add(ib); }
+    blob.userData.jU = jU;
     blob.castShadow = true;
     blob.position.set(cx, bowlBottom + 0.2, cz); blob.visible = false; grp.add(blob);
     // あわ
@@ -426,7 +430,7 @@ const Workshop = (function () {
       blob.position.set(cx, bowlBottom + r * ky * 0.85, cz);
       const gc = col.clone().lerp(new T.Color(0x8a8f93), st.hard * 0.45).lerp(new T.Color(0xffffff), st.foam * 0.35).lerp(new T.Color(0xbfeaff), st.hiyari * 0.4).lerp(new T.Color(0xffc890), st.hokaho * 0.25);
       const M = blob.material;
-      M.color.copy(gc).multiplyScalar(0.72); M.emissive.copy(gc).multiplyScalar(0.03);
+      M.color.copy(gc).multiplyScalar(0.72); blob.userData.jU.uRim.value.copy(gc).lerp(new T.Color(0xffffff), 0.55); blob.userData.jU.uDeep.value.copy(gc).multiplyScalar(0.3); M.emissive.copy(gc).multiplyScalar(0.03);
       M.roughness = clamp(0.1 + 0.6 * st.hard + 0.45 * st.foam - 0.04 * st.sticky, 0.04, 1);
       M.clearcoat = clamp(1 - 0.85 * st.hard - 0.75 * st.foam, 0, 1);
       M.envMapIntensity = 0.5 - 0.35 * st.hard - 0.25 * st.foam;

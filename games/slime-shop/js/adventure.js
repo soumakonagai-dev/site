@@ -33,7 +33,7 @@ const Adventure = (function () {
     for (let i = 0; i < pts.length - 1; i++) {
       const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz), pg = new T.Group();
       pg.position.set((a[0] + b[0]) / 2, 0.04, (a[1] + b[1]) / 2); pg.rotation.y = Math.atan2(dx, dz);
-      const p = new T.Mesh(new T.PlaneGeometry(width, len + 2.2), A.m(0xb99b6c, { roughness: 1 })); p.rotation.x = -Math.PI / 2; p.receiveShadow = true; pg.add(p); group.add(pg);
+      const p = A.roughPlane(-width / 2, width / 2, -(len + 2.2) / 2, (len + 2.2) / 2, 0.9, { amp: 0.012, jit: 0.1, color: (x, z) => { const n = A.vnoise(x * 0.5 + a[0], z * 0.5 + a[1]), c = A.mixHex(0xb99b6c, n > 0.5 ? 0xcdb07e : 0xa5885a, Math.abs(n - 0.5) * 1.3); if (Math.abs(x) > width / 2 - 0.5) c.lerp(new T.Color(0x7a9a4a), 0.4); return c.getHex(); } }); pg.add(p); group.add(pg);
     }
   }
   function mouth(x, z, label, target, spawn, hide) {   // ほらあなの入口
@@ -54,10 +54,9 @@ const Adventure = (function () {
       [[pathX(-130), -130], [OX - 14, -136], [OX - 25, -142]],                  // 左：古い石柱
       [[pathX(-130), -130], [OX + 14, -146], [OX + 25, -150]],                  // 右：祭壇
       [[OX - 6, -198], [OX - 14, -203], [OX - 18, -206]]];                      // ひみつの入口へ
-    const gt = A.canvasTex(256, (g, s) => { g.fillStyle = '#4f9a58'; g.fillRect(0, 0, s, s); for (let i = 0; i < 2600; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(40,110,60,.55)' : 'rgba(130,200,110,.35)'; g.fillRect(Math.random() * s, Math.random() * s, 1 + Math.random() * 2, 2 + Math.random() * 6); } }, 70, 120);
-    const ground = new T.Mesh(new T.PlaneGeometry(150, 270), new T.MeshStandardMaterial({ map: gt, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.position.set(OX, 0, -105); ground.receiveShadow = true; group.add(ground);
+    const ground = A.roughPlane(OX - 75, OX + 75, -240, 30, 2.6, { y: 0, amp: 0.03, jit: 0.13, color: A.grassCol(0x4f9a58, 0x3d8a4c, 0x66b06a) }); group.add(ground);
     paths.forEach((p, i) => drawPath(p, i === 0 ? 6.4 : 4.4));
-    const N = 320, trunk = new T.InstancedMesh(new T.CylinderGeometry(0.22, 0.32, 1.8, 7), A.m(0x7a5233), N), f1 = new T.InstancedMesh(new T.ConeGeometry(1.6, 3.4, 8), new T.MeshStandardMaterial({ roughness: 0.9 }), N), f2 = new T.InstancedMesh(new T.ConeGeometry(1.15, 2.6, 8), new T.MeshStandardMaterial({ roughness: 0.9 }), N);
+    const N = 320, trunk = new T.InstancedMesh(new T.CylinderGeometry(0.22, 0.32, 1.8, 7), A.m(0x7a5233), N), f1 = new T.InstancedMesh(new T.ConeGeometry(1.7, 3.4, 6), new T.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), N), f2 = new T.InstancedMesh(new T.ConeGeometry(1.2, 2.6, 6), new T.MeshStandardMaterial({ roughness: 0.9, flatShading: true }), N);
     const dm = new T.Object3D(); let n = 0;
     const clear = (x, z, r) => [[OX - 30, -142], [OX + 30, -150], [OX - 34, -98], [OX + 34, -98], [OX - 20, -206], [OX, ZEND], [OX, -62]].some(c => Math.hypot(x - c[0], z - c[1]) < r);
     for (let i = 0; i < 3000 && n < N; i++) {
@@ -127,8 +126,8 @@ const Adventure = (function () {
     const a = A.newArea(name, [ox - 24, ox + 24, -88, 10], false); const g = a.group; R[name] = { area: a, group: g, chest: null };
     a.cam = { pitch: 0.55, dist: 11 }; a.spawn = { x: ox, z: 3, rot: Math.PI };
     const base = { ice: ['#aac8e0', 'rgba(255,255,255,.35)', 'rgba(90,150,200,.3)'], fire: ['#3a2a28', 'rgba(255,110,40,.25)', 'rgba(0,0,0,.4)'], secret: ['#2c2440', 'rgba(170,120,255,.25)', 'rgba(0,0,0,.4)'] }[th];
-    const gt = A.canvasTex(256, (cx, s) => { cx.fillStyle = base[0]; cx.fillRect(0, 0, s, s); for (let i = 0; i < 1800; i++) { cx.fillStyle = Math.random() < 0.5 ? base[1] : base[2]; cx.fillRect(Math.random() * s, Math.random() * s, 2 + Math.random() * 5, 2 + Math.random() * 5); } }, 18, 30);
-    const fl = new T.Mesh(new T.PlaneGeometry(54, 104), new T.MeshStandardMaterial({ map: gt, roughness: th === 'ice' ? 0.25 : 0.9 })); fl.rotation.x = -Math.PI / 2; fl.position.set(ox, 0, -39); fl.receiveShadow = true; g.add(fl);
+    const cc = { ice: [0xaac8e0, 0xe8f6ff, 0x7aa8cc], fire: [0x3a2a28, 0xff6a2a, 0x1a1210], secret: [0x2c2440, 0xb08cff, 0x15101f] }[th];
+    const fl = A.roughPlane(ox - 27, ox + 27, -91, 13, 1.5, { y: 0, amp: 0.025, jit: 0.14, color: (x, z) => { const n = A.vnoise(x * 0.22, z * 0.22), h = A.hash2(Math.floor(x * 0.7), Math.floor(z * 0.7)); const c = new T.Color(cc[0]); if (n > 0.62) c.lerp(new T.Color(cc[1]), (n - 0.62) * (th === 'ice' ? 1.6 : 1.0)); else if (n < 0.34) c.lerp(new T.Color(cc[2]), 0.5); if (h > 0.97) c.lerp(new T.Color(cc[1]), 0.6); return c.getHex(); } }); fl.material = fl.material.clone(); fl.material.roughness = th === 'ice' ? 0.3 : 0.9; g.add(fl);
     const wallM = A.m(th === 'ice' ? 0x4d6e8a : th === 'fire' ? 0x2a1a16 : 0x241c38, { roughness: 1 });
     for (let i = 0; i < 60; i++) { const side = i % 2 ? 1 : -1, z = 10 - (i >> 1) * 3.3, s = rr(2.4, 4.2), r = new T.Mesh(new T.DodecahedronGeometry(1, 0), wallM); r.scale.set(s, rr(3, 6), s); r.position.set(ox + side * (24.5 + rr(0, 1.5)), 2, z); r.rotation.y = rr(0, 6); g.add(r); }
     for (let i = 0; i < 9; i++) { const r = new T.Mesh(new T.DodecahedronGeometry(1, 0), wallM); r.scale.set(rr(3, 5), rr(4, 7), rr(3, 4)); r.position.set(ox + (i - 4) * 5.4, 2, -89.5); const r2 = r.clone(); r2.position.set(ox + (i - 4) * 5.4, 2, -89.5); g.add(r); }
@@ -201,7 +200,14 @@ const Adventure = (function () {
   function makeMonster(type, x, z, zone, hpMul) {
     const def = MONSTERS[type], g = new T.Group(), r = def.size, glow = !!def.glow, boss = !!def.boss;
     const mat = new T.MeshPhysicalMaterial({ color: def.color, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.1, envMap: World.env, envMapIntensity: 0.5, emissive: glow ? def.color : 0x000000, emissiveIntensity: glow ? 0.5 : 0, transparent: true, opacity: 0.95 });
-    const body = new T.Mesh(new T.SphereGeometry(1, 28, 20), mat); body.castShadow = true; g.add(body);
+    const sg = new T.SphereGeometry(1, 28, 20), sp = sg.attributes.position;
+    for (let i = 0; i < sp.count; i++) { let x = sp.getX(i), y = sp.getY(i), z = sp.getZ(i); if (y > 0) { const k = 1 - 0.34 * y * y; x *= k; z *= k; y *= 1.16; } else { x *= 1.08; z *= 1.08; } sp.setXYZ(i, x, y, z); }
+    sg.computeVertexNormals();
+    const jU = A.jelly(mat, { core: 0.74, rim: 0.85 }); jU.uRim.value.set(def.color).lerp(new T.Color(0xffffff), 0.55); jU.uDeep.value.set(def.color).multiplyScalar(0.35); mat.depthWrite = false;
+    const body = new T.Mesh(sg, mat); body.castShadow = true; body.renderOrder = 2; g.add(body);
+    const bubM = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.38, depthWrite: false });
+    for (let i = 0; i < 9; i++) { const b = new T.Mesh(new T.SphereGeometry(1, 8, 6), bubM); b.scale.setScalar(0.05 + Math.random() * 0.09); const a = Math.random() * 6.28, rr0 = 0.25 + Math.random() * 0.45; b.position.set(Math.cos(a) * rr0, -0.4 + Math.random() * 0.9, Math.sin(a) * rr0 * 0.8 - 0.1); b.renderOrder = 3; body.add(b); }
+    const hl = new T.Mesh(new T.SphereGeometry(1, 10, 8), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false })); hl.scale.set(0.2, 0.09, 0.07); hl.position.set(-0.36, 0.62, 0.62); hl.rotation.z = 0.5; hl.renderOrder = 4; body.add(hl);
     const dark = A.m(0x1b1a22, { roughness: 0.4 });
     for (const s of [-1, 1]) {
       const e = new T.Mesh(new T.SphereGeometry(1, 10, 8), dark); e.scale.set(0.11, boss ? 0.18 : 0.15, 0.08); e.position.set(s * 0.3, 0.12, 0.88); body.add(e);
