@@ -126,6 +126,31 @@ header button{background:#1c5a43;color:#eef6f0;border:1px solid #3b8566;border-r
 .fx-cut.call .rays{background:repeating-conic-gradient(from 0deg,rgba(160,255,200,.5) 0 6deg,rgba(160,255,200,0) 6deg 18deg)}
 .fx-cut.draw b{-webkit-text-stroke:4px #3b4a43;text-shadow:0 5px 0 #1b2420,0 0 24px #9db5a9;font-size:clamp(54px,14vw,120px)}
 .fx-cut.draw .rays{display:none}
+/* チュートリアル */
+#tut{position:fixed;inset:0;z-index:25;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(3,22,15,.88)}
+#tut.show{display:flex}
+#tut .box{width:100%;max-width:640px;max-height:94vh;overflow:auto;background:#f7f2e2;color:#10201a;border-radius:16px;padding:18px 22px 16px;box-shadow:0 14px 50px #000}
+#tut .step{font-size:12px;color:#6b7d73;letter-spacing:.2em}
+#tut h2{margin:2px 0 10px;font-size:24px;color:#14573d}
+#tut p{margin:8px 0;line-height:1.75;font-size:15px}
+#tut .ex{background:#14573d;border-radius:12px;padding:10px 8px 4px;margin:10px 0;text-align:center}
+#tut .ex .cap{color:#cfe8d8;font-size:12px;margin:0 0 6px}
+#tut .ex .tile{--w:clamp(20px,4.6vw,30px);display:inline-block;margin:0 2px 8px;vertical-align:top}
+#tut .ex .tg{display:inline-block;width:12px}
+#tut .ex .tile.glow{outline:3px solid var(--gold);box-shadow:0 0 14px 3px rgba(242,193,78,.9),0 4px 0 #27a373,0 6px 0 #0f6445}
+#tut .pt{display:inline-block;background:#c0262d;color:#fff;border-radius:6px;padding:0 8px;font-weight:700;font-size:13px;margin-right:4px}
+#tut .ok{color:#1b7a43;font-weight:700}#tut .ng{color:#b3261e;font-weight:700}
+#tut .btn{display:inline-block;border-radius:6px;padding:1px 10px;font-weight:700;color:#fff;background:#2a6f52;border:2px solid #5fb28b;font-size:13px}
+#tut .btn.r{background:var(--red);border-color:#ff8a8f}
+#tut .nav{display:flex;align-items:center;gap:8px;margin-top:12px}
+#tut .nav .dots{flex:1;text-align:center}
+#tut .dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#cfc8ae;margin:0 3px}
+#tut .dots i.on{background:#14573d;transform:scale(1.25)}
+#tut .nav button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:9px 22px;font-size:15px;font-weight:700}
+#tut .nav .prev{background:#d9d2b8;color:#3b4a43}
+#tut .nav .next{background:#1f7b55;color:#fff}
+#tut .nav .next.go{background:var(--gold);color:#10201a}
+#tut .skip{display:block;margin:10px auto 0;background:none;border:0;color:#6b7d73;font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
 /* メニュー画面 */
 #menu{position:fixed;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;padding:12px;
   background:radial-gradient(ellipse at center,#1a6b4c 0%,#0e4430 55%,#08281d 100%)}
@@ -188,6 +213,7 @@ header button{background:#1c5a43;color:#eef6f0;border:1px solid #3b8566;border-r
 </div>
 <div id="modal"></div>
 <div id="menu"></div>
+<div id="tut"></div>
 
 <script>
 /* =====================================================================
@@ -1038,6 +1064,64 @@ const HOWTO=`<h2>遊び方</h2><p>あなた＋CPU3人の4人打ち。持ち点25
   `<li><b>リーチ</b>は門前でテンパイのとき。<b>ロン／ツモ</b>は役が1つ以上必要（「役一覧」参照）</li>`+
   `<li>手が揃うと牌が緑に光ります</li>`+
   `<li>3枚セット＝同じ牌3枚、または同じ色の連続3枚（123・456・789など）</li><li>簡略化：カン・赤ドラ・本場・一発・フリテン解除などは未実装</li></ul>`;
+/* ---- チュートリアル（初回に自動表示・メニューからいつでも見られる） ---- */
+const TT=ks=>ks.map(k=>{const g=typeof k==='object'?k.g:false,kk=typeof k==='object'?k.k:k;return tileHTML({id:-1,k:kk},'',g?'glow':'');}).join('');
+const TG=(...groups)=>groups.map(g=>TT(g)).join('<span class="tg"></span>');
+const TUT=[
+  {t:'麻雀のゴール',h:()=>`<p>麻雀は、<b>牌（はい）を1枚引いて1枚捨てる</b>のをくり返して、手牌を<b>決まった形</b>にそろえるゲームです。そろえて<b>「あがり」</b>になれば、点数がもらえます。</p>
+    <div class="ex"><p class="cap">あがりの形（手牌14枚）＝ 3枚セット×4 ＋ ペア×1</p>${TG([0,1,2],[12,13,14],[24,25,26],[28,28,28],[31,31])}
+    <p class="cap">（左から）順子・順子・順子・刻子・ペア</p></div>
+    <p>4人で打って、<b>東1局〜東4局</b>が終わったときに、点数がいちばん多い人が勝ちです。</p>`},
+  {t:'牌の種類',h:()=>`<p>牌は全部で34種類、各4枚ずつ（136枚）あります。</p>
+    <div class="ex"><p class="cap">数牌（すうはい）＝ 1〜9 が3色</p><p class="cap" style="margin-top:0">萬子（マンズ）</p>${TT([0,1,2,3,4,5,6,7,8])}<p class="cap" style="margin-top:0">筒子（ピンズ）</p>${TT([9,10,11,12,13,14,15,16,17])}<p class="cap" style="margin-top:0">索子（ソーズ）</p>${TT([18,19,20,21,22,23,24,25,26])}
+    <p class="cap" style="margin-top:6px">字牌（じはい）＝ 数字がない牌</p>${TT([27,28,29,30,31,32,33])}
+    <p class="cap">東・南・西・北　／　白・發・中</p></div>`},
+  {t:'3枚セットの作り方',h:()=>`<p>3枚セットは2種類だけです。</p>
+    <div class="ex"><p class="cap">① 刻子（コーツ）＝ 同じ牌3枚</p>${TG([22,22,22],[28,28,28],[33,33,33])}
+    <p class="cap" style="margin-top:6px">② 順子（シュンツ）＝ 同じ色の連続した3枚</p>${TG([2,3,4],[10,11,12],[18,19,20])}</div>
+    <p><span class="ok">○</span> 同じ色なら、どこからでも連続OK（例：4・5・6）</p>
+    <p><span class="ng">×</span> 色がちがう牌や、<b>字牌</b>では順子は作れません。（字牌は同じ牌を3枚そろえる刻子だけ）</p>`},
+  {t:'1ターンの流れ',h:()=>`<p><b>① 牌が1枚くる</b>（13枚→14枚）<br><b>② いらない牌を1枚クリックして切る</b>（14枚→13枚）<br>これをくり返します。切った牌は、真ん中の「河」に並びます。</p>
+    <div class="ex"><p class="cap">手牌の例。あと1枚あれば完成！（この状態が「テンパイ」）</p>${TG([0,1,2],[12,13,14],[24,25,26],[28,28,28],[31])}<p class="cap">白が1枚だけ余っている。白がもう1枚くれば、ペアが完成してあがり</p></div>
+    <p>切る牌に迷ったら、<b>黄色い ● が付いた牌</b>を切ってください。切るとテンパイになる牌に印が付き、<b>待ち牌</b>（あがれる牌）も表示されます。</p>`},
+  {t:'あがり方：ツモとロン',h:()=>`<p>形がそろったら、ボタンを押してあがります。</p>
+    <p><span class="btn r">ツモ</span> 自分で引いた牌であがる<br><span class="btn r">ロン</span> 他の人が切った牌であがる（切った人が点数を払います）</p>
+    <div class="ex"><p class="cap">あがれる状態になると、手牌が全部、緑に光ります</p>${TG([{k:2,g:true},{k:3,g:true},{k:4,g:true}],[{k:13,g:true},{k:14,g:true},{k:15,g:true}],[{k:28,g:true},{k:28,g:true}])}</div>
+    <p>ただし、<b>「役（やく）」が1つ以上ないと、形がそろってもあがれません。</b>次のページで、いちばん大事な役を3つ教えます。</p>`},
+  {t:'役（やく）が必要！',h:()=>`<p>はじめは、この3つだけ覚えれば大丈夫です。</p>
+    <p><span class="pt">リーチ</span><b>鳴かずにテンパイしたら</b>、「リーチ」ボタンを押します。その後は牌を変えられなくなりますが、役がつき、点数も上がります。（1000点を場に出します）</p>
+    <p><span class="pt">ツモ</span><b>鳴かずに</b>、自分で引いてあがると付く役です。</p>
+    <p><span class="pt">タンヤオ</span><b>2〜8の数牌だけ</b>で作ります（1・9・字牌が1枚もない）。鳴いても付きます。</p>
+    <div class="ex"><p class="cap">タンヤオの例（1・9・字牌が1枚もない）</p>${TG([1,2,3],[13,14,15],[19,20,21],[6,6,6],[16,16])}</div>
+    <p>ほかの役は、右上の「役一覧」でいつでも見られます。</p>`},
+  {t:'鳴き（ポン・チー）',h:()=>`<p>他の人が切った牌を、もらうことができます。</p>
+    <p><span class="btn">ポン</span> 自分の手に<b>同じ牌が2枚</b>あるとき、切られた牌をもらって<b>刻子</b>にする<br><span class="btn">チー</span> 自分の<b>左隣の人</b>が切った牌で、<b>順子</b>が作れるときにもらう</p>
+    <div class="ex"><p class="cap">鳴くと、手牌を見せて、牌を「バチン！」と置きます</p>${TG([{k:28,g:true},{k:28,g:true},{k:28,g:true}])}</div>
+    <p><span class="ng">注意</span> 鳴くと<b>リーチ・ツモ（門前清自摸和）などの役が付かなくなります</b>。鳴いてあがるなら、<b>タンヤオか役牌（白・發・中・自風・東）</b>を狙いましょう。</p>`},
+  {t:'はじめてのおすすめ作戦',h:()=>`<p><b>① 1・9・字牌から切る</b><br>端の牌は組みにくいので先に捨てて、2〜8の牌を残します。</p>
+    <p><b>② 同じ牌2枚・連続した2枚は残す</b><br>あと1枚で3枚セットになる形です。</p>
+    <p><b>③ 鳴かずにテンパイしたら「リーチ」</b><br>役が付くので、あがれます。</p>
+    <p><b>④ ツモかロンのボタンが出たら押す</b><br>手牌が光ったら、あがりのチャンスです。</p>
+    <p>CPUの強さは、メニューで <b>Lv.1〜3</b> にするとやさしくなります。まずは気楽に遊んでみましょう！</p>`},
+];
+function showTutorial(){
+  return new Promise(res=>{
+    const el=$('#tut');let i=0;el.classList.add('show');
+    const done=()=>{localStorage.setItem('mj-tut','1');el.classList.remove('show');res();};
+    const draw=()=>{
+      const last=i===TUT.length-1;
+      el.innerHTML=`<div class="box"><div class="step">チュートリアル　${i+1} / ${TUT.length}</div><h2>${TUT[i].t}</h2>${TUT[i].h()}`+
+        `<div class="nav"><button class="prev" ${i?'':'style="visibility:hidden"'}>◀ 前へ</button>`+
+        `<div class="dots">${TUT.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>`+
+        `<button class="next ${last?'go':''}">${last?'はじめる ▶':'次へ ▶'}</button></div>`+
+        `${last?'':'<button class="skip">スキップ</button>'}</div>`;
+      el.querySelector('.prev').onclick=()=>{i--;draw();};
+      el.querySelector('.next').onclick=()=>{if(last)done();else{i++;draw();}};
+      const sk=el.querySelector('.skip');if(sk)sk.onclick=done;
+    };
+    draw();
+  });
+}
 function showMenu(){
   return new Promise(resolve=>{
     const m=$('#menu');m.classList.remove('hide');
@@ -1046,10 +1130,10 @@ function showMenu(){
     const top=()=>{
       m.innerHTML=`<div class="card"><h1>麻雀</h1><div class="sub">RIICHI MAHJONG</div>`+
         `<button class="mb main" id="mPlay">プレイ</button>`+
-        `<button class="mb sec" id="mHow">遊び方</button>`+
+        `<button class="mb sec" id="mHow">チュートリアル</button>`+
         `<button class="mb sec" id="mYaku">役一覧</button></div>`;
       $('#mPlay').onclick=pick;
-      $('#mHow').onclick=()=>modal(HOWTO,'閉じる');
+      $('#mHow').onclick=()=>showTutorial();
       $('#mYaku').onclick=()=>$('#btnYaku').click();
     };
     const pick=()=>{
@@ -1073,6 +1157,7 @@ function showMenu(){
 }
 
 async function playGame(){
+  if(!localStorage.getItem('mj-tut'))await showTutorial();   // 初回だけ自動で出す
   const level=await showMenu();
   G={scores:[25000,25000,25000,25000],dealer:0,round:0,pot:0,hands:0,level};
   while(true){
