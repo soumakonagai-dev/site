@@ -84,7 +84,7 @@ body {
 /* ===== 背景の動き：線画がゆっくり流れ、泡が上へのぼる ===== */
 body { background-image: radial-gradient(1200px 520px at 50% -120px, rgba(127,212,255,.16), transparent 70%); background-size: auto; background-repeat: no-repeat; }
 body::before, body::after { content: ""; position: fixed; left: 0; right: 0; top: 0; z-index: -1; pointer-events: none; will-change: transform; }
-body::before { bottom: -800px; right: -800px; left: -800px; background: url("images/lab-dots.svg") 0 0 / 400px 400px repeat, url("images/lab-bg.svg") 0 0 / 800px 800px repeat; animation: lab-drift 120s linear infinite; }
+body::before { top: -800px; left: -800px; right: 0; bottom: 0; background: url("images/lab-dots.svg") 0 0 / 400px 400px repeat, url("images/lab-bg.svg") 0 0 / 800px 800px repeat; animation: lab-drift 120s linear infinite; }
 body::after { bottom: -900px; background: url("images/lab-bubbles.svg") 0 0 / 600px 900px repeat-x; animation: lab-rise 55s linear infinite; }
 @keyframes lab-drift { to { transform: translate(800px, 800px); } }
 @keyframes lab-rise { to { transform: translateY(-900px); } }
