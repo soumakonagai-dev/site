@@ -52,3 +52,13 @@ body { background-image: radial-gradient(1200px 520px at 50% -120px, rgba(127,21
 .nav a { padding: 12px 12px; }
 .play, .howto summary, .vdetails summary { min-height: 44px; display: inline-flex; align-items: center; }
 .howto summary, .vdetails summary { display: flex; }
+
+/* 上の帯：画面の上に固定し、しまえる */
+.site-header { position: sticky; top: 0; z-index: 30; }
+.hdr-toggle { flex: none; font: 13px var(--pixel); color: var(--ink-2); background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; white-space: nowrap; }
+.hdr-toggle:hover { color: var(--ink); border-color: var(--brand); }
+.header-inner { gap: 10px; }
+.site-header.is-hidden { background: rgba(14,18,38,.7); }
+.site-header.is-hidden .header-inner { height: 44px; justify-content: flex-end; }
+.site-header.is-hidden .logo, .site-header.is-hidden .nav { display: none; }
+@media (max-width: 520px) { .logo-text { font-size: 14px; } .nav a { padding: 12px 6px; } .hdr-toggle { padding: 6px 9px; font-size: 12px; } }
