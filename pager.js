@@ -1,5 +1,7 @@
 // index.html のゲーム一覧を読みこんで、1本ずつのページにして、左右にめくれるようにする
 (function () {
+  // 専用の背景を描いてあるゲーム（images/bg/<名前>.jpg）。ほかはゲーム画面をぼかして使う
+  var REAL = ['battle-blast', 'horror-drone', 'mizutsukai'];
   var pager = document.getElementById('pager'), ui = document.getElementById('pagerUi');
   fetch('./', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (html) {
     var doc = new DOMParser().parseFromString(html, 'text/html');
@@ -11,7 +13,8 @@
       var s = document.createElement('section'); s.className = 'slide'; s.id = slug; s.setAttribute('style', g.getAttribute('style'));
       s.setAttribute('aria-label', g.querySelector('.game-title').textContent);
       var bg = document.createElement('div'); bg.className = 'slide-bg'; bg.setAttribute('aria-hidden', 'true');
-      var im = document.createElement('i'); im.style.backgroundImage = 'url(' + img.getAttribute('src') + ')'; bg.appendChild(im);
+      var im = document.createElement('i'); var real = REAL.indexOf(slug) >= 0;
+      im.style.backgroundImage = 'url(' + (real ? 'images/bg/' + slug + '.jpg' : img.getAttribute('src')) + ')'; if (real) bg.className += ' real'; bg.appendChild(im);
       var inner = document.createElement('div'); inner.className = 'slide-inner';
       var shot = document.createElement('div'); shot.className = 'slide-shot';
       var pic = document.createElement('img'); pic.src = img.getAttribute('src'); pic.alt = ''; pic.width = 960; pic.height = 600; if (i > 1) pic.loading = 'lazy'; shot.appendChild(pic);

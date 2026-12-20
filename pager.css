@@ -36,3 +36,8 @@
 .pg-dots button[aria-current="true"] { background: var(--brand); border-color: var(--brand); }
 @media (prefers-reduced-motion: reduce) { .pager { scroll-behavior: auto; } }
 .bgm-btn { bottom: calc(86px + env(safe-area-inset-bottom)); }
+
+/* 専用の背景（描きおろし）：ぼかさず、そのまま見せる。文字のところだけ暗くする */
+.slide-bg.real i { inset: 0; filter: none; opacity: 1; transform: none; }
+.slide-bg.real::before { background: linear-gradient(90deg, rgba(6,8,20,.15), rgba(6,8,20,.55)), linear-gradient(180deg, rgba(6,8,20,.1), rgba(6,8,20,.7)); }
+@media (max-width: 859px) { .slide-bg.real::before { background: linear-gradient(180deg, rgba(6,8,20,.35), rgba(6,8,20,.85)); } }
