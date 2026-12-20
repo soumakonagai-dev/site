@@ -99,3 +99,37 @@ body::after { bottom: -900px; background: url("images/lab-bubbles.svg") 0 0 / 60
 .holo-box b { position: absolute; left: 0; right: 0; height: 40%; top: -40%; background: linear-gradient(180deg, transparent, rgba(160,240,255,.35), transparent); animation: holo-scan 1.1s linear infinite; }
 @keyframes holo-scan { to { top: 100%; } }
 .play:hover, .nav a:hover, .more-btn:hover, .chip:hover { text-shadow: 0 0 8px rgba(130,225,255,.7); }
+
+/* ===== 文字をホログラム風に：にじむ光、色ずれ、走査線、ときどきちらつく ===== */
+:root { --holo: #7fe3ff; --holo-2: #ff6ad5; }
+html::after { content: ""; position: fixed; inset: 0; z-index: 55; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(120,225,255,.05) 0 1px, transparent 1px 4px); mix-blend-mode: screen; }
+/* 見出し：色ずれ（水色とピンク）＋光のにじみ */
+.hero-title, .section-title, .game-title, .logo-text, .slide-no, .hero-kicker {
+  text-shadow: -1.5px 0 rgba(255,106,213,.55), 1.5px 0 rgba(127,227,255,.65), 0 0 14px rgba(127,227,255,.45);
+}
+.hero-title em { text-shadow: -1.5px 0 rgba(255,106,213,.5), 1.5px 0 rgba(127,227,255,.6), 0 0 18px rgba(255,211,77,.7); }
+.hero-title { animation: holo-flick 7s steps(1) infinite; }
+.section-title, .slide .game-title { animation: holo-flick 9s steps(1) infinite 2s; }
+@keyframes holo-flick {
+  0%, 93%, 100% { opacity: 1; transform: none; }
+  94% { opacity: .72; transform: translateX(-3px); }
+  95% { opacity: 1; transform: translateX(2px) skewX(-3deg); }
+  96% { opacity: .85; transform: none; }
+  97% { opacity: 1; }
+}
+/* 見出しの下に、走るハイライト */
+.hero-title, .section-title { position: relative; }
+.hero-title::after, .section-title::after { content: ""; position: absolute; left: 0; right: 0; height: 100%; top: 0; pointer-events: none; background: linear-gradient(100deg, transparent 40%, rgba(190,245,255,.22) 50%, transparent 60%); background-size: 250% 100%; animation: holo-sweep 6s linear infinite; mix-blend-mode: screen; }
+@keyframes holo-sweep { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+/* 本文・ラベル：ほんのり水色にして、淡く光らせる */
+.hero-lead, .game-desc, .section-lead, .about-text, .howto, .howto dd, .howto p, .slide .game-desc, .footer-inner { color: #d2f0ff; text-shadow: 0 0 7px rgba(127,227,255,.32); }
+.game-genre, .nav a, .game-tags li, .howto summary, .vdetails summary, .chip, .more-btn, .slide-no { text-shadow: 0 0 8px rgba(127,227,255,.5); }
+.game-tags li { border-color: rgba(127,227,255,.35); color: #bfeaff; }
+.game-genre { filter: drop-shadow(0 0 6px currentColor); }
+.nav a:not(.nav-main) { color: #b8e8ff; }
+.hero-stats li, .chip { border-color: rgba(127,227,255,.35); }
+.chip[aria-pressed="true"] { text-shadow: none; box-shadow: 0 0 14px rgba(255,211,77,.5); }
+.nav .nav-main, .play { text-shadow: none; }
+.game, .trailer, .slide .howto { border-color: rgba(127,227,255,.28); }
+.game:hover { box-shadow: 0 16px 34px rgba(0,0,0,.45), 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent); }
+@media (prefers-reduced-motion: reduce) { .hero-title, .section-title, .slide .game-title { animation: none; } .hero-title::after, .section-title::after { animation: none; } }
