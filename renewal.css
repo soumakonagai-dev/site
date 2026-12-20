@@ -60,5 +60,14 @@ body { background-image: radial-gradient(1200px 520px at 50% -120px, rgba(127,21
 .header-inner { gap: 10px; }
 .site-header.is-hidden { background: rgba(14,18,38,.7); }
 .site-header.is-hidden .header-inner { height: 44px; justify-content: flex-end; }
-.site-header.is-hidden .logo, .site-header.is-hidden .nav { display: none; }
+.site-header.is-hidden .logo { display: none; }
+.site-header.is-hidden .nav a:not(.nav-main):not([href*="about"]) { display: none; }
 @media (max-width: 520px) { .logo-text { font-size: 14px; } .nav a { padding: 12px 6px; } .hdr-toggle { padding: 6px 9px; font-size: 12px; } }
+
+/* 固定の帯に置く主なボタン */
+.nav { align-items: center; gap: 6px; }
+.nav a { white-space: nowrap; }
+.nav .nav-main { color: #0e1226; background: var(--brand); font-size: 15px; padding: 9px 16px; border-radius: 8px; box-shadow: 0 3px 0 rgba(0,0,0,.4); }
+.nav .nav-main:hover { color: #0e1226; background: #ffe27a; }
+.nav .nav-main[aria-current="page"] { background: #ffe27a; }
+@media (max-width: 640px) { .logo-text { display: none; } .nav a { font-size: 13px; padding: 10px 7px; } .nav .nav-main { font-size: 13px; padding: 9px 10px; } }
