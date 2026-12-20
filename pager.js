@@ -29,6 +29,7 @@
       var vd = body.querySelector('.video'); if (vd) vd.dataset.title = g.querySelector('.game-title').textContent + ' 解説動画';
       var pl = document.createElement('a'); pl.className = 'play'; pl.href = link.getAttribute('href'); pl.textContent = '▶ あそぶ';
       body.appendChild(pl);
+      if (window.SGL) SGL.mount(body, slug, g.querySelector('.game-title').textContent);
       inner.appendChild(shot); inner.appendChild(body);
       s.appendChild(bg); s.appendChild(inner); pager.appendChild(s);
     });

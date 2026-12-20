@@ -133,3 +133,29 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 55; pointer-event
 .game, .trailer, .slide .howto { border-color: rgba(127,227,255,.28); }
 .game:hover { box-shadow: 0 16px 34px rgba(0,0,0,.45), 0 0 22px color-mix(in srgb, var(--accent) 45%, transparent); }
 @media (prefers-reduced-motion: reduce) { .hero-title, .section-title, .slide .game-title { animation: none; } .hero-title::after, .section-title::after { animation: none; } }
+
+/* ===== あそばれた回数・★・レビュー ===== */
+.game-stat { margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--pixel); font-size: 13px; color: #bfeaff; min-height: 1.6em; text-shadow: 0 0 8px rgba(127,227,255,.5); }
+.game-stat .st-rate { color: #ffd34d; }
+.game .game-stat { margin: 12px 0 0; }
+.rev { margin-top: 14px; background: rgba(8,10,24,.55); border: 1px solid rgba(127,227,255,.28); border-radius: 10px; }
+.rev > summary { cursor: pointer; list-style: none; padding: 10px 14px; font: 15px var(--pixel); color: var(--ink); min-height: 44px; display: flex; align-items: center; }
+.rev > summary::-webkit-details-marker { display: none; }
+.rev > summary::before { content: "▸ "; color: var(--accent); margin-right: 4px; }
+.rev[open] > summary::before { content: "▾ "; }
+.rev-in { padding: 4px 14px 16px; display: grid; gap: 10px; }
+.rev-h { margin: 6px 0 0; font: 14px var(--pixel); color: var(--accent); }
+.rev-vote { display: flex; gap: 4px; }
+.rev-vote button { font-size: 30px; line-height: 1; padding: 4px 6px; background: none; border: 0; cursor: pointer; color: #5a6896; min-width: 44px; min-height: 44px; }
+.rev-vote button.on { color: #ffd34d; text-shadow: 0 0 10px rgba(255,211,77,.7); }
+.rev-msg { margin: 0; font-size: 13px; color: #bfeaff; min-height: 1.4em; }
+.rev-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rev-list li { background: rgba(21,29,58,.8); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 14px; display: grid; gap: 2px; }
+.rev-list b { font: 13px var(--pixel); color: #ffd34d; font-weight: 400; }
+.rev-none { color: var(--ink-3); }
+.rev-form { display: grid; gap: 10px; }
+.rev-form label { display: grid; gap: 4px; font: 13px var(--pixel); }
+.rev-form input, .rev-form textarea { font: 16px/1.6 var(--sans); color: var(--ink); background: var(--bg-2); border: 2px solid var(--line); padding: 8px 10px; border-radius: 6px; width: 100%; }
+.rev-form input:focus, .rev-form textarea:focus { border-color: var(--brand); outline: none; }
+.rev-note { margin: 0; font-size: 12px; color: var(--ink-2); }
+.rev-form .play { border: 0; cursor: pointer; --accent: var(--brand); margin: 0; }
