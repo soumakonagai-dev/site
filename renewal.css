@@ -80,3 +80,27 @@ body {
   background-size: auto, 800px 800px;
   background-repeat: no-repeat, repeat;
 }
+
+/* ===== 背景の動き：線画がゆっくり流れ、泡が上へのぼる ===== */
+body { background-image: radial-gradient(1200px 520px at 50% -120px, rgba(127,212,255,.16), transparent 70%); background-size: auto; background-repeat: no-repeat; }
+body::before, body::after { content: ""; position: fixed; left: 0; right: 0; top: 0; z-index: -1; pointer-events: none; will-change: transform; }
+body::before { bottom: -800px; right: -800px; left: -800px; background: url("images/lab-bg.svg") 0 0 / 800px 800px repeat; animation: lab-drift 120s linear infinite; }
+body::after { bottom: -900px; background: url("images/lab-bubbles.svg") 0 0 / 600px 900px repeat-x; animation: lab-rise 55s linear infinite; }
+@keyframes lab-drift { to { transform: translate(800px, 800px); } }
+@keyframes lab-rise { to { transform: translateY(-900px); } }
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
+
+/* ===== ホログラム：ボタンのまわりに、かけらが集まって囲む ===== */
+.holo-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.holo-bit { position: fixed; left: 0; top: 0; background: #8fe9ff; box-shadow: 0 0 8px 1px rgba(110,220,255,.9); border-radius: 1px; will-change: transform, opacity; }
+.holo-box { position: fixed; border: 1px solid rgba(130,225,255,.0); border-radius: 6px; opacity: 0; transform: scale(1.18); transition: opacity .3s .25s, transform .4s .15s cubic-bezier(.2,.8,.2,1), border-color .3s .25s; overflow: hidden; background: linear-gradient(180deg, rgba(110,220,255,.10), rgba(110,220,255,.02)); box-shadow: 0 0 18px rgba(110,220,255,.35), inset 0 0 14px rgba(110,220,255,.18); }
+.holo-box.lock, .holo-box:not(.out) { opacity: 1; transform: scale(1); border-color: rgba(130,225,255,.8); }
+.holo-box.out { opacity: 0; transform: scale(1.12); transition: opacity .2s, transform .25s; }
+.holo-box i { position: absolute; width: 10px; height: 10px; border: 2px solid #aef0ff; }
+.holo-box i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.holo-box i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.holo-box i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.holo-box i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+.holo-box b { position: absolute; left: 0; right: 0; height: 40%; top: -40%; background: linear-gradient(180deg, transparent, rgba(160,240,255,.35), transparent); animation: holo-scan 1.1s linear infinite; }
+@keyframes holo-scan { to { top: 100%; } }
+.play:hover, .nav a:hover, .more-btn:hover, .chip:hover { text-shadow: 0 0 8px rgba(130,225,255,.7); }
