@@ -71,3 +71,12 @@ body { background-image: radial-gradient(1200px 520px at 50% -120px, rgba(127,21
 .nav .nav-main:hover { color: #0e1226; background: #ffe27a; }
 .nav .nav-main[aria-current="page"] { background: #ffe27a; }
 @media (max-width: 640px) { .logo-text { display: none; } .nav a { font-size: 13px; padding: 10px 7px; } .nav .nav-main { font-size: 13px; padding: 9px 10px; } }
+
+/* サイト全体の背景：うすい実験器具の線画（フラスコ・ビーカー・試験管・顕微鏡・歯車・分子・原子） */
+body {
+  background-image:
+    radial-gradient(1200px 520px at 50% -120px, rgba(127,212,255,.16), transparent 70%),
+    url("images/lab-bg.svg");
+  background-size: auto, 800px 800px;
+  background-repeat: no-repeat, repeat;
+}
