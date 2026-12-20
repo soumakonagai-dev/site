@@ -1,0 +1,64 @@
+// index.html のゲーム一覧を読みこんで、1本ずつのページにして、左右にめくれるようにする
+(function () {
+  var pager = document.getElementById('pager'), ui = document.getElementById('pagerUi');
+  fetch('./', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var games = [].slice.call(doc.querySelectorAll('#games .game'));
+    pager.textContent = '';
+    games.forEach(function (g, i) {
+      var link = g.querySelector('.play'), img = g.querySelector('.game-media img');
+      var slug = (link.getAttribute('href').match(/games\/([^/]+)\//) || [])[1];
+      var s = document.createElement('section'); s.className = 'slide'; s.id = slug; s.setAttribute('style', g.getAttribute('style'));
+      s.setAttribute('aria-label', g.querySelector('.game-title').textContent);
+      var bg = document.createElement('div'); bg.className = 'slide-bg'; bg.setAttribute('aria-hidden', 'true');
+      var im = document.createElement('i'); im.style.backgroundImage = 'url(' + img.getAttribute('src') + ')'; bg.appendChild(im);
+      var inner = document.createElement('div'); inner.className = 'slide-inner';
+      var shot = document.createElement('div'); shot.className = 'slide-shot';
+      var pic = document.createElement('img'); pic.src = img.getAttribute('src'); pic.alt = ''; pic.width = 960; pic.height = 600; if (i > 1) pic.loading = 'lazy'; shot.appendChild(pic);
+      var body = document.createElement('div');
+      var no = document.createElement('p'); no.className = 'slide-no'; no.textContent = 'No.' + String(i + 1).padStart(2, '0') + ' / ' + games.length;
+      body.appendChild(no);
+      var b = g.querySelector('.game-body');
+      [].slice.call(b.children).forEach(function (c) {
+        if (c.classList.contains('game-actions')) return;
+        body.appendChild(c.cloneNode(true));
+      });
+      var vd = body.querySelector('.video'); if (vd) vd.dataset.title = g.querySelector('.game-title').textContent + ' 解説動画';
+      var pl = document.createElement('a'); pl.className = 'play'; pl.href = link.getAttribute('href'); pl.textContent = '▶ あそぶ';
+      body.appendChild(pl);
+      inner.appendChild(shot); inner.appendChild(body);
+      s.appendChild(bg); s.appendChild(inner); pager.appendChild(s);
+    });
+    // 動画の埋め込み・折りたたみは site.js がやる（スライドができたあとに読みこむ）
+    var sc = document.createElement('script'); sc.src = 'site.js'; document.body.appendChild(sc);
+    setup(games.length);
+  }).catch(function () {
+    pager.innerHTML = '<p class="pager-loading">読みこめませんでした。<a href="./#games" style="color:var(--brand)">トップのゲーム一覧</a>から選んでください。</p>';
+  });
+
+  function setup(n) {
+    var slides = [].slice.call(pager.querySelectorAll('.slide')), cur = 0;
+    var prev = document.getElementById('pgPrev'), next = document.getElementById('pgNext'), cnt = document.getElementById('pgCount'), dots = document.getElementById('pgDots');
+    slides.forEach(function (s, i) {
+      var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', s.getAttribute('aria-label') + ' へ');
+      d.onclick = function () { go(i); }; dots.appendChild(d);
+    });
+    function go(i) { i = Math.max(0, Math.min(n - 1, i)); pager.scrollTo({ left: i * pager.clientWidth }); }
+    function show(i) {
+      cur = i; cnt.textContent = slides[i].getAttribute('aria-label');
+      prev.disabled = i === 0; next.disabled = i === n - 1;
+      [].forEach.call(dots.children, function (d, k) { d.setAttribute('aria-current', k === i); });
+      if (history.replaceState) history.replaceState(null, '', '#' + slides[i].id);
+    }
+    pager.addEventListener('scroll', function () { var i = Math.round(pager.scrollLeft / pager.clientWidth); if (i !== cur) show(i); }, { passive: true });
+    prev.onclick = function () { go(cur - 1); }; next.onclick = function () { go(cur + 1); };
+    document.addEventListener('keydown', function (e) {
+      if (/INPUT|TEXTAREA|SELECT|VIDEO/.test(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowLeft') go(cur - 1); else if (e.key === 'ArrowRight') go(cur + 1);
+    });
+    window.addEventListener('resize', function () { pager.style.scrollBehavior = 'auto'; pager.scrollLeft = cur * pager.clientWidth; pager.style.scrollBehavior = ''; });
+    ui.hidden = false;
+    var start = Math.max(0, slides.findIndex(function (s) { return '#' + s.id === location.hash; }));
+    pager.style.scrollBehavior = 'auto'; pager.scrollLeft = start * pager.clientWidth; pager.style.scrollBehavior = ''; show(start);
+  }
+})();

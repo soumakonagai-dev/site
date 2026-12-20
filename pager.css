@@ -1,0 +1,38 @@
+/* ゲームを1本ずつめくるページ */
+.pager-body { overflow: hidden; height: 100dvh; display: flex; flex-direction: column; }
+.pager-body .site-header { position: static; flex: none; }
+.pager { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; scrollbar-width: none; }
+.pager::-webkit-scrollbar { display: none; }
+.pager-loading { margin: auto; color: var(--ink-2); font-family: var(--pixel); }
+.slide { --accent: var(--brand); position: relative; flex: none; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; overflow-x: hidden; isolation: isolate; }
+/* 背景：そのゲームの画面をぼかして敷き、ゲームの色の光とくらべて暗くする */
+.slide-bg { position: absolute; inset: 0; z-index: -1; background: var(--media-bg); }
+.slide-bg i { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(26px) saturate(1.25); opacity: .55; transform: scale(1.1); }
+.slide-bg::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(900px 520px at 78% 30%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 70%), linear-gradient(180deg, rgba(8,10,24,.35), rgba(8,10,24,.82)); }
+.slide-bg::after { content: ""; position: absolute; inset: 0; z-index: 2; opacity: .5; background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,.07) 1px, transparent 0); background-size: 14px 14px; }
+.slide-inner { max-width: 1080px; margin: 0 auto; padding: 24px 20px 120px; display: grid; gap: 24px; align-items: center; min-height: 100%; }
+@media (min-width: 860px) { .slide-inner { grid-template-columns: 1.1fr 1fr; padding: 32px 48px 110px; gap: 44px; } }
+.slide-shot { border: 3px solid var(--accent); border-radius: 14px; overflow: hidden; background: var(--media-bg); box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 0 8px rgba(255,255,255,.04); aspect-ratio: 16 / 10; }
+.slide-shot img { width: 100%; height: 100%; object-fit: cover; }
+.slide-no { margin: 0; font-family: var(--pixel); font-size: 14px; color: var(--accent); letter-spacing: .12em; }
+.slide .game-genre { margin: 4px 0 0; }
+.slide .game-title { font-size: clamp(30px, 6vw, 48px); margin: 2px 0 12px; text-shadow: 0 3px 0 rgba(0,0,0,.4); }
+.slide .game-desc { color: #d7ddf7; font-size: 15px; display: block; }
+.slide .game-tags, .slide .howto { display: flex; }
+.slide .howto { display: block; background: rgba(8,10,24,.5); padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; }
+.slide .game-tags li { background: rgba(8,10,24,.6); }
+.slide .play { border-radius: 10px; padding: 12px 34px; font-size: 20px; }
+.slide .vdetails { background: rgba(8,10,24,.55); border-radius: 10px; overflow: hidden; }
+/* めくる操作 */
+.pager-ui { position: fixed; left: 0; right: 0; bottom: 0; z-index: 12; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(0deg, rgba(8,10,24,.92), rgba(8,10,24,0)); pointer-events: none; }
+.pager-ui > * { pointer-events: auto; }
+.pager-ui[hidden] { display: none; }
+.pg-btn { width: 52px; height: 52px; font-size: 18px; color: var(--ink); background: rgba(21,29,58,.95); border: 2px solid var(--line); border-radius: 50%; cursor: pointer; }
+.pg-btn:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+.pg-btn:disabled { opacity: .3; cursor: default; }
+.pg-mid { text-align: center; font-family: var(--pixel); font-size: 14px; color: var(--ink-2); }
+.pg-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; max-width: min(70vw, 360px); }
+.pg-dots button { width: 14px; height: 14px; padding: 0; border-radius: 50%; border: 2px solid var(--ink-3); background: transparent; cursor: pointer; }
+.pg-dots button[aria-current="true"] { background: var(--brand); border-color: var(--brand); }
+@media (prefers-reduced-motion: reduce) { .pager { scroll-behavior: auto; } }
+.bgm-btn { bottom: calc(86px + env(safe-area-inset-bottom)); }
