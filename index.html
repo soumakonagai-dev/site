@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="renewal.css">
 </head>
 <body>
 
@@ -38,20 +39,18 @@
 <main>
   <section class="hero">
     <div class="wrap">
-      <p class="hero-kicker">&gt; NOW PLAYING_</p>
-      <h1 class="hero-title">ブラウザですぐ遊べる、<br>自作ゲームの実験室。</h1>
+      <p class="hero-kicker">&gt; SOBINSON'S LAB_</p>
+      <h1 class="hero-title">ブラウザで<em>すぐ</em>遊べる、<br>自作ゲームの実験室。</h1>
       <p class="hero-lead">ダウンロードもインストールもいりません。気になったゲームを選んで、そのまま遊んでみてください。</p>
-      <ul class="hero-stats" aria-label="サイトの特徴">
-        <li><b>12</b> GAMES</li>
-        <li><b>FREE</b> 無料</li>
-        <li><b>PC</b> &amp; スマホ</li>
-      </ul>
+      <div class="hero-cta"><a class="play" href="#games">ゲームをえらぶ</a><a class="ghost" href="#about">このサイトについて</a></div>
     </div>
+    <div class="strip" aria-hidden="true"><div class="strip-track"><img src="images/mizutsukai.jpg" alt="" loading="lazy"><img src="images/usotsuki-dungeon.jpg" alt="" loading="lazy"><img src="images/battle-blast.jpg" alt="" loading="lazy"><img src="images/kagenuke.jpg" alt="" loading="lazy"><img src="images/sodate-battle.jpg" alt="" loading="lazy"><img src="images/slime-shop.png" alt="" loading="lazy"><img src="images/horror-drone.jpg" alt="" loading="lazy"><img src="images/pico.jpg" alt="" loading="lazy"><img src="images/danmaku-rogue.jpg" alt="" loading="lazy"><img src="images/mamori-garden.jpg" alt="" loading="lazy"><img src="images/tsugihagi.jpg" alt="" loading="lazy"><img src="images/ishi-migaki.jpg" alt="" loading="lazy"><img src="images/nature-box.jpg" alt="" loading="lazy"><img src="images/rusuban.jpg" alt="" loading="lazy"><img src="images/mahjong.jpg" alt="" loading="lazy"><img src="images/spirit-ritual.jpg" alt="" loading="lazy"><img src="images/mizutsukai.jpg" alt="" loading="lazy"><img src="images/usotsuki-dungeon.jpg" alt="" loading="lazy"><img src="images/battle-blast.jpg" alt="" loading="lazy"><img src="images/kagenuke.jpg" alt="" loading="lazy"><img src="images/sodate-battle.jpg" alt="" loading="lazy"><img src="images/slime-shop.png" alt="" loading="lazy"><img src="images/horror-drone.jpg" alt="" loading="lazy"><img src="images/pico.jpg" alt="" loading="lazy"><img src="images/danmaku-rogue.jpg" alt="" loading="lazy"><img src="images/mamori-garden.jpg" alt="" loading="lazy"><img src="images/tsugihagi.jpg" alt="" loading="lazy"><img src="images/ishi-migaki.jpg" alt="" loading="lazy"><img src="images/nature-box.jpg" alt="" loading="lazy"><img src="images/rusuban.jpg" alt="" loading="lazy"><img src="images/mahjong.jpg" alt="" loading="lazy"><img src="images/spirit-ritual.jpg" alt="" loading="lazy"></div></div>
   </section>
 
   <section id="games" class="section">
     <div class="wrap">
       <h2 class="section-title"><span aria-hidden="true">■</span> GAMES</h2>
+      <div class="filters" id="filters" role="group" aria-label="ジャンルでしぼる"></div>
 
       <div class="games">
         <article class="game" style="--accent:#7fd4ff; --media-bg:#0b1020">
@@ -76,7 +75,7 @@
               </dl>
               <p>はじめての人は、ステージえらびの「チュートリアル」から！</p>
             </details>
-            <a class="play" href="games/mizutsukai/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/mizutsukai/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
 
@@ -102,7 +101,7 @@
               </dl>
               <p>タイトル画面の「チュートリアル」で基本が学べます。</p>
             </details>
-            <a class="play" href="games/usotsuki-dungeon/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/usotsuki-dungeon/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
 
@@ -131,7 +130,7 @@
               </dl>
               <p>はじめての人は、ステージ 1「ちいさな森」から！ コインでガチャを引いて装備を集めよう（ピックアップは1時間ごとに入れかわり）。スカウトで仲間にしたバディは、バトル中に1回ずつスキルが使えるよ。腕に自信がついたら、難易度 20 段階のチャレンジへ！</p>
             </details>
-            <a class="play" href="games/battle-blast/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/battle-blast/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
 
@@ -157,7 +156,7 @@
               </dl>
               <p>はじめての人は、タイトルの「あそびかた」（チュートリアル）から！ 画面の案内にそって、あかりの動かしかたや、影のつくりかたを順番に覚えられます。影は、あかりの影の中だけを歩けます。光に照らされた所は壁になります。</p>
             </details>
-            <a class="play" href="games/kagenuke/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/kagenuke/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
         <article class="game" style="--accent:#ffb454; --media-bg:#1b2040">
@@ -183,7 +182,7 @@
               </dl>
               <p>はじめての人は、「さくっと10日」から！ エリアのぬしを倒して先へ進み、期限までにチャンピオンを目指そう。</p>
             </details>
-            <a class="play" href="games/sodate-battle/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/sodate-battle/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
         <article class="game" style="--accent:#62d6a8; --media-bg:#2a6a52">
@@ -211,7 +210,7 @@
               </dl>
               <p>はじめての人は、まず工房で、ノリ100ml・水200ml・ホウ砂水30mlほどを入れてこねてみよう！ 水はノリより多めがうまくいきます。 材料がなくなったら町へ仕入れに。</p>
             </details>
-            <a class="play" href="games/slime-shop/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/slime-shop/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
         <article class="game" style="--accent:#e0524a; --media-bg:#3a1410">
@@ -238,7 +237,7 @@
               </dl>
               <p>はじめての人は、まずドローンで「鼻なし」を観測して、弱点(口の中)を解析しよう。音が出ます。イヤホン推奨。</p>
             </details>
-            <a class="play" href="games/horror-drone/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/horror-drone/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
         <article class="game" style="--accent:#ffd800; --media-bg:#78c8f0">
@@ -266,7 +265,7 @@
               </dl>
               <p>はじめての人は、まず敵を踏んで LV を上げよう！ LV が条件に届いた敵は、キャプチャー玉で仲間にできます。ゲームを始める前に、くわしい操作方法が表示されます。</p>
             </details>
-            <a class="play" href="games/pico/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/pico/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
         <article class="game" style="--accent:#6cf; --media-bg:#101a40">
@@ -293,7 +292,7 @@
               </dl>
               <p>はじめての人は、難易度 EASY かNORMAL のステージ1から！ 音が出ます。最初にクリックかキーを押すと BGM が流れます。※ 試作版のため、ふぐあいがあるかもしれません。</p>
             </details>
-            <a class="play" href="games/danmaku-rogue/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/danmaku-rogue/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
         <article class="game" style="--accent:#ff9ad0; --media-bg:#1a1040">
@@ -321,7 +320,7 @@
               </dl>
               <p>はじめての人は、ステージ1の「ふつう」から！ 音が出ます。最初にクリックかタップをすると BGM が流れます。</p>
             </details>
-            <a class="play" href="games/mamori-garden/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/mamori-garden/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
         <article class="game" style="--accent:#7fd08a; --media-bg:#173a26">
@@ -349,7 +348,7 @@
               </dl>
               <p>まずは はじまりの村のまわりで てきを倒して、核と素材を集めよう。セーブは メニューから。</p>
             </details>
-            <a class="play" href="games/tsugihagi/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/tsugihagi/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
         <article class="game" style="--accent:#8fe0ff; --media-bg:#1d3a5a">
@@ -378,7 +377,7 @@
               </dl>
               <p>最初は、地面を掘って、足元に光る結晶を探してみよう！ 音が出ます。セーブはブラウザの中に自動でされます。</p>
             </details>
-            <a class="play" href="games/ishi-migaki/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/ishi-migaki/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
         <article class="game" style="--accent:#ffd34d; --media-bg:#0c1424">
@@ -405,7 +404,7 @@
               </dl>
               <p>まずは「サンプル世界」の池に、雷を落としてみよう！ 宇宙モードは画面の大きいPCやiPad向けです。</p>
             </details>
-            <a class="play" href="games/nature-box/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/nature-box/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
         <article class="game" style="--accent:#e06a5a; --media-bg:#14100f">
@@ -433,7 +432,7 @@
               </dl>
               <p>音がいちばんの手がかりです。ヘッドホンでどうぞ。進み具合はブラウザに自動で保存されます（5夜の途中から再開できます）。</p>
             </details>
-            <a class="play" href="games/rusuban/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/rusuban/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
         <article class="game" style="--accent:#f2c14e; --media-bg:#0e4430">
@@ -460,7 +459,7 @@
               </dl>
               <p>最初は、1・9・字牌を先に切って、2〜8の牌で形を作り、テンパイしたらリーチ！ 進み具合の保存はありません（東風戦は1回で終わります）。</p>
             </details>
-            <a class="play" href="games/mahjong/">▶ あそぶ</a>
+            <div class="game-actions"><a class="play" href="games/mahjong/">▶ あそぶ</a><button type="button" class="more-btn" aria-expanded="false">くわしく</button></div>
           </div>
         </article>
       </div>
@@ -541,5 +540,16 @@
 <script src="notice.js"></script>
 <script src="bgm.js"></script>
 <script src="site.js"></script>
+<script>
+(function(){
+  var CAT={'ミズツカイ':'アクション','カゲヌケ':'アクション','ピコのぼうけん':'アクション','弾幕ローグ（試作）':'アクション','うそつきダンジョン':'カード・バトル','バトルブラスト':'カード・バトル','ソダテバトル':'カード・バトル','ツギハギの森':'カード・バトル','スラバト商店':'育てる・経営','まもりの庭':'育てる・経営','観測者':'ホラー','るすばん':'ホラー','いしみがき':'のんびり','しぜんばこ':'のんびり','麻雀':'のんびり'};
+  var cards=[].slice.call(document.querySelectorAll('#games .game')),cats=['すべて'];
+  cards.forEach(function(c){var t=c.querySelector('.game-title').textContent,k=CAT[t]||'その他';c.dataset.cat=k;if(cats.indexOf(k)<0)cats.push(k);
+    var b=c.querySelector('.more-btn');b.addEventListener('click',function(){var o=c.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'とじる':'くわしく';});});
+  var box=document.getElementById('filters');
+  cats.forEach(function(k,i){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=k;b.setAttribute('aria-pressed',i===0);
+    b.onclick=function(){[].forEach.call(box.children,function(x){x.setAttribute('aria-pressed',x===b);});cards.forEach(function(c){c.hidden=!(k==='すべて'||c.dataset.cat===k);});};box.appendChild(b);});
+})();
+</script>
 </body>
 </html>
