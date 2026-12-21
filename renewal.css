@@ -200,3 +200,7 @@ html::before { content: ""; position: fixed; left: 0; right: 0; top: 0; bottom: 
 @keyframes dots-rise { to { transform: translateY(-520px); } }
 @keyframes dots-twinkle { from { opacity: .45; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { html::before { animation: none; } }
+
+.upd-wait { font: 11px var(--pixel); font-style: normal; color: #0e1226; background: #b9a6ff; border-radius: 4px; padding: 1px 6px; }
+.upd-group .upd-sub { display: grid; gap: 6px; padding: 0 8px 10px; }
+.upd-sub .upd-item { background: rgba(10,14,32,.7); }
