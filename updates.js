@@ -3,7 +3,7 @@
   var KEY = 'sgl-seen-update', header = document.querySelector('.site-header .header-inner'); if (!header) return;
   var seen = null; try { seen = localStorage.getItem(KEY); } catch (e) {}
   var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'upd-btn'; btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
-  btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.2 16a1 1 0 0 0 .9 1.5h13.8a1 1 0 0 0 .9-1.5L18 12.600V9a6 6 0 0 0-6-6ZM9.800 19.500a2.300 2.300 0 0 0 4.400 0Z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="upd-label">お知らせ</span><i class="upd-dot" hidden></i>';
+  btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.2 16a1 1 0 0 0 .9 1.5h13.8a1 1 0 0 0 .9-1.5L18 12.600V9a6 6 0 0 0-6-6ZM9.800 19.500a2.300 2.300 0 0 0 4.400 0Z" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="upd-label">お知らせ</span><i class="upd-dot" hidden><b class="upd-n">1</b></i>';
   var tg = header.querySelector('.hdr-toggle'); header.insertBefore(btn, tg || null);
   var dot = btn.querySelector('.upd-dot'), list = null, panel = null;
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
@@ -59,6 +59,10 @@
     // 以前の形式（1件ごとのid）で覚えている人は、その日付までは見たことにする（古い更新をもう一度通知しない）
     if (seen && !/^day:/.test(seen)) { var dm = seen.match(/^(\d{4}-\d\d-\d\d)/); if (dm) { seen = 'day:' + dm[1]; if (seen >= latestKey) seen = latestKey; try { localStorage.setItem(KEY, seen); } catch (e) {} } }
     if (seen !== latestKey) {
+      // 通知の数：まだ見ていない（終わった日の）更新の件数
+      var sd = seen && /^day:/.test(seen) ? seen.slice(4) : '', cnt = 0;
+      groupsOf(j).forEach(function (g) { if (g.done && g.date > sd && (sd || g === done)) cnt += g.entries.length; });
+      dot.querySelector('.upd-n').textContent = cnt > 9 ? '9+' : String(Math.max(1, cnt)); dot.classList.toggle('wide', cnt > 9);
       dot.hidden = false;
       if (seen !== null) { // はじめて来た人にはポップアップを出さない（赤い点だけ）
         setTimeout(function () {
