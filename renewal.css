@@ -93,7 +93,7 @@ body::after { bottom: -900px; background: url("images/lab-bubbles.svg") 0 0 / 60
 /* ===== ホログラム：ボタンのまわりに、かけらが集まって囲む ===== */
 .holo-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 .holo-bit { position: fixed; left: 0; top: 0; background: #b8f1ff; box-shadow: 0 0 8px 2px rgba(110,220,255,.9); border-radius: 50%; will-change: transform, opacity; }
-.holo-box { position: fixed; border: 2px solid rgba(140,230,255,0); border-radius: 8px; opacity: 0; transform: scale(1.06); transition: opacity .35s .55s, transform .45s .55s cubic-bezier(.2,.8,.2,1), border-color .35s .55s; overflow: hidden; background: linear-gradient(180deg, rgba(110,220,255,.10), rgba(110,220,255,.02)); box-shadow: 0 0 18px rgba(110,220,255,.4), inset 0 0 14px rgba(110,220,255,.2); }
+.holo-box { position: fixed; border: 2px solid rgba(140,230,255,0); border-radius: 8px; opacity: 0; transform: scale(1.06); transition: opacity .2s .18s, transform .25s .18s cubic-bezier(.2,.8,.2,1), border-color .2s .18s; overflow: hidden; background: linear-gradient(180deg, rgba(110,220,255,.10), rgba(110,220,255,.02)); box-shadow: 0 0 18px rgba(110,220,255,.4), inset 0 0 14px rgba(110,220,255,.2); }
 .holo-box.lock { opacity: 1; transform: scale(1); border-color: rgba(150,235,255,.95); }
 .holo-box.out { opacity: 0; transform: scale(1.12); transition: opacity .2s, transform .25s; }
 .holo-box b { position: absolute; left: 0; right: 0; height: 40%; top: -40%; background: linear-gradient(180deg, transparent, rgba(160,240,255,.35), transparent); animation: holo-scan 1.1s linear infinite; }

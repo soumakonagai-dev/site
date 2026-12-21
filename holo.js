@@ -30,12 +30,12 @@
         { transform: 'translate(' + sx + 'px,' + sy + 'px) scale(1.4)', opacity: 0 },
         { opacity: 1, offset: .35 },
         { transform: 'translate(' + e[0] + 'px,' + e[1] + 'px) scale(1)', opacity: .9 }
-      ], { duration: 520 + Math.random() * 380, delay: Math.random() * 160, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+      ], { duration: 200 + Math.random() * 180, delay: Math.random() * 50, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
       parts.push({ p: p, an: an, ex: e[0], ey: e[1] });
     }
     cur = { el: el, box: box, parts: parts };
     // かけらが着いたら、ふちに沿ってゆっくり流れる
-    setTimeout(function () { if (cur && cur.box === box) { box.classList.add('lock'); parts.forEach(function (q) { fade(q, 350); }); } }, 1000);
+    setTimeout(function () { if (cur && cur.box === box) { box.classList.add('lock'); parts.forEach(function (q) { fade(q, 180); }); } }, 420);
   }
   function off() {
     if (!cur) return; var c = cur; cur = null;
