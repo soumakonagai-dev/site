@@ -29,6 +29,7 @@
       var vd = body.querySelector('.video'); if (vd) vd.dataset.title = g.querySelector('.game-title').textContent + ' 解説動画';
       var pl = document.createElement('a'); pl.className = 'play'; pl.href = 'games/' + slug + '/'; pl.textContent = '▶ あそぶ';
       body.appendChild(pl);
+      offlineBtn(body, slug);
       if (window.SGL) SGL.mount(body, slug, g.querySelector('.game-title').textContent);
       inner.appendChild(shot); inner.appendChild(body);
       s.appendChild(bg); s.appendChild(inner); pager.appendChild(s);
@@ -38,6 +39,33 @@
     setup(games.length);
   }).catch(function () {
     pager.innerHTML = '<p class="pager-loading">読みこめませんでした。<a href="./#games" style="color:var(--brand)">トップのゲーム一覧</a>から選んでください。</p>';
+  });
+
+
+  // 「オフライン用に保存」：そのゲームの全ファイルを、端末に覚えさせる
+  var OFF = null, offP = fetch('offline.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { OFF = j; }).catch(function () {});
+  var offBtns = {};
+  function offlineBtn(body, slug) {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'off-btn'; b.hidden = true; offBtns[slug] = b;
+    body.appendChild(b);
+    offP.then(function () {
+      var g = OFF && OFF.games && OFF.games[slug]; if (!g) return;
+      var mb = Math.max(1, Math.round(g.bytes / 1048576)), saved = false; try { saved = localStorage.getItem('sgl-off-' + slug) === String(g.bytes); } catch (e) {}
+      b.hidden = false; b.dataset.size = mb;
+      b.textContent = saved ? 'オフライン用に保存ずみ（通信なしで遊べます）' : 'オフライン用に保存する（約 ' + mb + ' MB）';
+      if (saved) b.classList.add('done');
+      b.onclick = function () {
+        if (b.disabled) return; b.disabled = true; b.textContent = '保存しています… 0%';
+        navigator.serviceWorker.ready.then(function (reg) { reg.active.postMessage({ type: 'save', slug: slug, urls: g.urls }); }).catch(function () { b.disabled = false; b.textContent = '保存できませんでした。もう一度おしてね'; });
+      };
+    });
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
+    var d = e.data || {}, b = offBtns[d.slug]; if (!b || !OFF) return;
+    if (d.type === 'progress') b.textContent = '保存しています… ' + Math.round(d.done / d.total * 100) + '%';
+    else if (d.type === 'saved') { b.disabled = false; b.classList.add('done'); b.textContent = 'オフライン用に保存ずみ（通信なしで遊べます）'; try { localStorage.setItem('sgl-off-' + d.slug, String(OFF.games[d.slug].bytes)); } catch (x) {} }
+    else if (d.type === 'savefail') { b.disabled = false; b.textContent = '一部、保存できませんでした。もう一度おしてね'; }
   });
 
   function setup(n) {

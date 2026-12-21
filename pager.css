@@ -47,3 +47,8 @@
 .slide { will-change: transform, opacity; backface-visibility: hidden; }
 
 .dive-flash { position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 45%, rgba(150,230,255,.55), rgba(6,8,20,1) 70%); }
+
+.off-btn { margin: 8px 0 0; display: block; font: inherit; font-size: 13px; color: #cfd8ff; background: rgba(8,10,24,.6); border: 1px dashed var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.off-btn:hover { border-color: var(--accent); }
+.off-btn.done { color: #9bf0b0; border-style: solid; }
+.off-btn:disabled { opacity: .8; cursor: progress; }
