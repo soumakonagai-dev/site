@@ -15,12 +15,14 @@
   function slugOf(a) { var m = (a.getAttribute('href') || '').match(/games\/([^/]+)\//); return m && m[1]; }
 
   // 「あそぶ」を押した回数（同じ端末・同じゲームは30分に1回だけ数える）
-  document.addEventListener('click', function (e) {
+  function onPlay(e) {
     var a = e.target.closest && e.target.closest('a.play'); if (!a) return;
     var slug = slugOf(a); if (!slug) return;
+    ls('sgl-pass-' + slug, String(Date.now()));
     var k = 'sgl-played-' + slug, last = +ls(k) || 0; if (Date.now() - last < 1800000) return;
     ls(k, String(Date.now())); hit('play-' + slug);
-  }, true);
+  }
+  document.addEventListener('click', onPlay, true); document.addEventListener('auxclick', onPlay, true);
 
   function stars(avg) { var s = ''; for (var i = 1; i <= 5; i++) s += i <= Math.round(avg) ? '★' : '☆'; return s; }
   function line(slug, el, withStars) {
