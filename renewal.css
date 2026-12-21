@@ -92,10 +92,8 @@ body::after { bottom: -900px; background: url("images/lab-bubbles.svg") 0 0 / 60
 
 /* ===== ホログラム：ボタンのまわりに、かけらが集まって囲む ===== */
 .holo-layer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
-.holo-bit { position: fixed; left: 0; top: 0; background: #b8f1ff; box-shadow: 0 0 8px 2px rgba(110,220,255,.9); border-radius: 50%; will-change: transform, opacity; }
-.holo-box { position: fixed; border: 2px solid rgba(140,230,255,0); border-radius: 8px; opacity: 0; transform: scale(1.06); transition: opacity .2s .18s, transform .25s .18s cubic-bezier(.2,.8,.2,1), border-color .2s .18s; overflow: hidden; background: linear-gradient(180deg, rgba(110,220,255,.10), rgba(110,220,255,.02)); box-shadow: 0 0 18px rgba(110,220,255,.4), inset 0 0 14px rgba(110,220,255,.2); }
-.holo-box.lock { opacity: 1; transform: scale(1); border-color: rgba(150,235,255,.95); }
-.holo-box.out { opacity: 0; transform: scale(1.12); transition: opacity .2s, transform .25s; }
+.holo-bit { position: fixed; left: 0; top: 0; width: 4.4px; height: 4.4px; margin: -2.2px 0 0 -2.2px; background: #b8f1ff; box-shadow: 0 0 6px 1px rgba(110,220,255,.9); border-radius: 50%; opacity: 0; will-change: transform, opacity; }
+.holo-box { position: fixed; border: 2px solid #b8f1ff; border-radius: 8px; overflow: hidden; background: linear-gradient(180deg, rgba(110,220,255,.10), rgba(110,220,255,.02)); box-shadow: 0 0 14px rgba(110,220,255,.5), inset 0 0 12px rgba(110,220,255,.2); }
 .holo-box b { position: absolute; left: 0; right: 0; height: 40%; top: -40%; background: linear-gradient(180deg, transparent, rgba(160,240,255,.35), transparent); animation: holo-scan 1.1s linear infinite; }
 @keyframes holo-scan { to { top: 100%; } }
 .play:hover, .nav a:hover, .more-btn:hover, .chip:hover { text-shadow: 0 0 8px rgba(130,225,255,.7); }
@@ -196,3 +194,9 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 55; pointer-event
 .upd-big { font: 11px var(--pixel); font-style: normal; color: #0e1226; background: #8fe7ff; border-radius: 4px; padding: 1px 6px; }
 .upd-body ul { margin: 2px 0 6px; padding-left: 1.2em; display: grid; gap: 3px; }
 .upd-body li::marker { color: #8fe7ff; }
+
+/* 背景ぜんたいに、ボタンに集まる光の粒と同じ粒をちりばめる（ゆっくりまたたきながら、上へ流れる） */
+html::before { content: ""; position: fixed; left: 0; right: 0; top: 0; bottom: -520px; z-index: -1; pointer-events: none; background: url("images/lab-dots2.svg") 0 0 / 520px 520px repeat; animation: dots-rise 90s linear infinite, dots-twinkle 4.5s ease-in-out infinite alternate; will-change: transform, opacity; }
+@keyframes dots-rise { to { transform: translateY(-520px); } }
+@keyframes dots-twinkle { from { opacity: .45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html::before { animation: none; } }
