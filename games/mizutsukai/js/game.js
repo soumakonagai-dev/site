@@ -2571,6 +2571,7 @@ function drawStar(x, y, r, on, col) {
 }
 const STAR_COLS = ['#8affc0', '#ffd860', '#ff7a7a'];
 function drawSelect() {
+  if (!titleBg) buildTitleBg(); ctx.drawImage(titleBg, 0, 0, W, H); ctx.fillStyle = 'rgba(6,10,30,.74)'; ctx.fillRect(0, 0, W, H); // 月夜の湖をうしろに、ふかく
   const hov = b => !touchMode && mouse.x > b.x && mouse.x < b.x + b.w && mouse.y > b.y && mouse.y < b.y + b.h;
   // リスト（スクロール）
   ctx.save(); ctx.beginPath(); ctx.rect(0, LIST.top, W, LIST.bottom - LIST.top); ctx.clip();
@@ -2592,8 +2593,15 @@ function drawSelect() {
   });
   for (const b of selectButtons()) {
     const done = cleared.has(b.i), h = hov(b) && mouse.y > LIST.top && mouse.y < LIST.bottom && !(selDrag && selDrag.moved), bits = starBits(b.i);
-    ctx.fillStyle = h ? '#3a5aa8' : done ? '#24406e' : '#1c2748'; ctx.fillRect(b.x, b.y, b.w, b.h);
-    ctx.strokeStyle = bits === 7 ? '#ffd860' : done ? '#7fd4ff' : '#45507a'; ctx.strokeRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1);
+    // ワールドごとの色（青→みどり→きいろ…）。クリアずみは明るく、押せる印にふちが光る
+    const hue = ((LEVELS[b.i].world || 0) * 47 + 210) % 360, L0 = h ? 40 : done ? 30 : 20;
+    const tg = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); tg.addColorStop(0, `hsl(${hue},45%,${L0 + 8}%)`); tg.addColorStop(1, `hsl(${hue},50%,${Math.max(8, L0 - 6)}%)`);
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(b.x + 1, b.y + 3, b.w, b.h);
+    ctx.fillStyle = tg; ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(b.x + 1, b.y + 1, b.w - 2, 1);
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(b.x + 1, b.y + b.h - 2, b.w - 2, 1);
+    if (h) { ctx.save(); ctx.shadowColor = `hsl(${hue},90%,70%)`; ctx.shadowBlur = 8; ctx.strokeStyle = `hsl(${hue},90%,75%)`; ctx.strokeRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1); ctx.restore(); }
+    ctx.strokeStyle = bits === 7 ? '#ffd860' : done ? `hsl(${hue},80%,72%)` : `hsl(${hue},25%,38%)`; ctx.strokeRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1);
     text(isHiddenLevel(b.i) ? '？' : b.label, b.x + b.w / 2, b.y + 14, 12, '#fff', 'center');
     for (let k = 0; k < 3; k++) drawStar(b.x + b.w / 2 + (k - 1) * 13, b.y + 24, 4.5, bits & (1 << k), STAR_COLS[k]);
   }

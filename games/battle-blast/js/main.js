@@ -642,10 +642,18 @@
     rr(bx - 8, by - 8, bw + 16, bw + 16, 16); ctx.fill();
     ctx.restore();
     ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1.2; rr(bx - 7.5, by - 7.5, bw + 15, bw + 15, 15.5); ctx.stroke();
+    // 板のおもて：すこしガラスのように光る
+    { const sg = lin(0, by - 8, 0, by + bw * .5, [[0, 'rgba(255,255,255,.12)'], [1, 'rgba(255,255,255,0)']]); ctx.fillStyle = sg; rr(bx - 8, by - 8, bw + 16, bw * .5 + 8, 16); ctx.fill(); }
+    // マス：くぼみ（上の内がわが暗く、下のふちが明るい）
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      ctx.fillStyle = (x + y) % 2 ? 'rgba(10,14,40,.62)' : 'rgba(10,14,40,.48)';
-      rr(bx + x * cs + 1.5, by + y * cs + 1.5, cs - 3, cs - 3, 6); ctx.fill();
+      const cx0 = bx + x * cs + 1.5, cy0 = by + y * cs + 1.5, w = cs - 3;
+      ctx.fillStyle = lin(0, cy0, 0, cy0 + w, [[0, (x + y) % 2 ? 'rgba(4,6,26,.82)' : 'rgba(4,6,26,.72)'], [1, (x + y) % 2 ? 'rgba(18,26,70,.6)' : 'rgba(18,26,70,.5)']]);
+      rr(cx0, cy0, w, w, 6); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,10,.55)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(cx0 + 5, cy0 + .7); ctx.lineTo(cx0 + w - 5, cy0 + .7); ctx.stroke();
+      ctx.strokeStyle = 'rgba(190,205,255,.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx0 + 5, cy0 + w - .5); ctx.lineTo(cx0 + w - 5, cy0 + w - .5); ctx.stroke();
     }
+    // 板のすみの金具
+    [[-4, -4], [bw + 4, -4], [-4, bw + 4], [bw + 4, bw + 4]].forEach(([ox, oy]) => { const g = ctx.createRadialGradient(bx + ox - 1, by + oy - 1, 0.5, bx + ox, by + oy, 4); g.addColorStop(0, '#fff6c8'); g.addColorStop(.6, '#c9a64a'); g.addColorStop(1, '#6a5214'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx + ox, by + oy, 3.4, 0, 7); ctx.fill(); });
     // 消えるライン予告
     if (pv && pv.valid) {
       const k = .5 + .5 * Math.sin(now / 130);

@@ -107,8 +107,13 @@ class TitleScene {
     txt('〜 たおして、あつめて、つくる 〜', W / 2, 112, { size: 14, align: 'center', color: '#ffe9a8', shadow: true });
     if (!this.armed) { if (Math.sin(this.t * 4) > -.3) txt('なにかキーを おしてね', W / 2, 176, { size: 18, align: 'center', shadow: true }); txt('♪ おとが でます（N：おと ON/OFF）', W / 2, 206, { size: 11, align: 'center', color: '#ddd' }); return txt('v0.2 試作', W - 10, H - 18, { size: 10, align: 'right', color: '#ccc' }); }
     this.items.forEach((it, i) => {
-      const y = 170 + i * 34;
-      if (this.sel === i) txt('▶', W / 2 - 64, y, { size: 18, color: '#ffd96a' });
+      const y = 170 + i * 34, on = this.sel === i, bx = W / 2 - 100, by = y - 4, bw = 200, bh = 28;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 3;
+      const pg = ctx.createLinearGradient(0, by, 0, by + bh); pg.addColorStop(0, on ? 'rgba(90,70,20,.85)' : 'rgba(30,60,40,.78)'); pg.addColorStop(1, on ? 'rgba(50,36,8,.9)' : 'rgba(12,30,20,.86)');
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill(); ctx.restore();
+      ctx.strokeStyle = on ? '#ffd96a' : 'rgba(180,230,190,.35)'; ctx.lineWidth = on ? 2 : 1; ctx.beginPath(); ctx.roundRect(bx + .5, by + .5, bw - 1, bh - 1, 10); ctx.stroke(); ctx.lineWidth = 1;
+      ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); ctx.roundRect(bx + 3, by + 2, bw - 6, bh * .4, 7); ctx.fill();
+      if (on) txt('▶', W / 2 - 64, y, { size: 18, color: '#ffd96a' });
       txt(it.label, W / 2 - 40, y, { size: 18, shadow: true });
     });
     txt('v1.0', W - 10, H - 18, { size: 10, align: 'right', color: '#ccc' });
