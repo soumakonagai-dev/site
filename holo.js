@@ -1,7 +1,7 @@
 // ボタンにカーソルを合わせると、ホログラムのかけらが周りから集まって、ボタンを囲む
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var SEL = '.play, .nav a, .more-btn, .chip, .pg-btn, .hdr-toggle, .ghost, .bgm-btn, .pg-dots button';
+  var SEL = '.play, .nav a, .more-btn, .chip, .pg-btn, .hdr-toggle, .ghost, .bgm-btn, .pg-dots button, .upd-btn, .upd-see, .upd-x';
   var cur = null, layer;
   function ensure() { if (layer) return; layer = document.createElement('div'); layer.className = 'holo-layer'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer); }
   function perim(r, t) { // 0..1 でボタンのふちを一周した位置
