@@ -415,9 +415,37 @@
   }
 
   // ---------- 背景 ----------
+  // 背景の「動かない部分」は、いちど絵にして使いまわす（光の筋・霧・ひし形のもよう・ふちの暗がり）
+  let bgStatic = null, bgStars = null, bgKey = '';
+  function buildBg() {
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    g.fillStyle = lin(0, 0, 0, H, [[0, '#2c2063'], [.32, '#1b1d4a'], [.65, '#121842'], [1, '#080c20']]);
+    g.fillRect(0, 0, W, H);
+    // うっすらしたひし形のもよう（ガラスのタイルのような）
+    g.save(); g.globalAlpha = .05; g.strokeStyle = '#9fb4ff'; g.lineWidth = 1;
+    for (let y = -40; y < H + 40; y += 52) for (let x = -40 + ((y / 52 | 0) % 2) * 30; x < W + 40; x += 60) { g.beginPath(); g.moveTo(x, y - 26); g.lineTo(x + 30, y); g.lineTo(x, y + 26); g.lineTo(x - 30, y); g.closePath(); g.stroke(); }
+    g.restore();
+    // 上から差す光の筋
+    g.save(); g.globalCompositeOperation = 'lighter';
+    [[.28, 150, .07], [.55, 210, .09], [.8, 130, .06]].forEach(([fx, sp, al]) => {
+      const x0 = W * fx; const gr = g.createLinearGradient(0, 0, 0, H * .8); gr.addColorStop(0, `rgba(170,190,255,${al})`); gr.addColorStop(1, 'rgba(170,190,255,0)');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x0 - 12, 0); g.lineTo(x0 + 12, 0); g.lineTo(x0 + sp * 1.2, H * .8); g.lineTo(x0 - sp * .6, H * .8); g.closePath(); g.fill();
+    });
+    g.restore();
+    // 足もとの霧
+    const fog = g.createLinearGradient(0, H * .72, 0, H); fog.addColorStop(0, 'rgba(120,90,220,0)'); fog.addColorStop(1, 'rgba(150,110,255,.22)');
+    g.fillStyle = fog; g.fillRect(0, H * .72, W, H * .28);
+    // ふちの暗がり
+    const vg = g.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .35, W / 2, H * .5, Math.max(W, H) * .78); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(2,4,14,.6)');
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    bgStatic = c;
+    bgStars = []; let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 46; i++) bgStars.push({ x: rnd() * W, y: rnd() * H * .85, r: .6 + rnd() * 1.6, p: rnd() * 6.28, sp: .8 + rnd() * 1.8, c: ['#cfe0ff', '#ffe6a8', '#d8c4ff'][i % 3] });
+    bgKey = W + 'x' + H;
+  }
   function drawBackground() {
-    ctx.fillStyle = lin(0, 0, 0, H, [[0, '#231a52'], [.5, '#141a3d'], [1, '#0a0f24']]);
-    ctx.fillRect(0, 0, W, H);
+    if (!bgStatic || bgKey !== W + 'x' + H) buildBg();
+    ctx.drawImage(bgStatic, 0, 0);
     const t = now / 1000;
     [[.2, .3, '#7b4dff'], [.85, .55, '#2a8cff'], [.4, .9, '#ff4d8d']].forEach(([fx, fy, col], i) => {
       const x = W * fx + Math.sin(t * .3 + i * 2) * 30, y = H * fy + Math.cos(t * .25 + i) * 30;
@@ -425,6 +453,10 @@
       g.addColorStop(0, A.rgba(col, .2)); g.addColorStop(1, A.rgba(col, 0));
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     });
+    // またたく星
+    ctx.save();
+    for (const s of bgStars) { const a = .25 + .75 * (.5 + .5 * Math.sin(t * s.sp + s.p)); ctx.globalAlpha = a * .8; ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill(); if (s.r > 1.6 && a > .7) star4(s.x, s.y, s.r * 3.2, s.c, .5); }
+    ctx.restore();
   }
 
   // ---------- 敵 ----------
@@ -610,10 +642,18 @@
     rr(bx - 8, by - 8, bw + 16, bw + 16, 16); ctx.fill();
     ctx.restore();
     ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1.2; rr(bx - 7.5, by - 7.5, bw + 15, bw + 15, 15.5); ctx.stroke();
+    // 板のおもて：すこしガラスのように光る
+    { const sg = lin(0, by - 8, 0, by + bw * .5, [[0, 'rgba(255,255,255,.12)'], [1, 'rgba(255,255,255,0)']]); ctx.fillStyle = sg; rr(bx - 8, by - 8, bw + 16, bw * .5 + 8, 16); ctx.fill(); }
+    // マス：くぼみ（上の内がわが暗く、下のふちが明るい）
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      ctx.fillStyle = (x + y) % 2 ? 'rgba(10,14,40,.62)' : 'rgba(10,14,40,.48)';
-      rr(bx + x * cs + 1.5, by + y * cs + 1.5, cs - 3, cs - 3, 6); ctx.fill();
+      const cx0 = bx + x * cs + 1.5, cy0 = by + y * cs + 1.5, w = cs - 3;
+      ctx.fillStyle = lin(0, cy0, 0, cy0 + w, [[0, (x + y) % 2 ? 'rgba(4,6,26,.82)' : 'rgba(4,6,26,.72)'], [1, (x + y) % 2 ? 'rgba(18,26,70,.6)' : 'rgba(18,26,70,.5)']]);
+      rr(cx0, cy0, w, w, 6); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,10,.55)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(cx0 + 5, cy0 + .7); ctx.lineTo(cx0 + w - 5, cy0 + .7); ctx.stroke();
+      ctx.strokeStyle = 'rgba(190,205,255,.14)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx0 + 5, cy0 + w - .5); ctx.lineTo(cx0 + w - 5, cy0 + w - .5); ctx.stroke();
     }
+    // 板のすみの金具
+    [[-4, -4], [bw + 4, -4], [-4, bw + 4], [bw + 4, bw + 4]].forEach(([ox, oy]) => { const g = ctx.createRadialGradient(bx + ox - 1, by + oy - 1, 0.5, bx + ox, by + oy, 4); g.addColorStop(0, '#fff6c8'); g.addColorStop(.6, '#c9a64a'); g.addColorStop(1, '#6a5214'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bx + ox, by + oy, 3.4, 0, 7); ctx.fill(); });
     // 消えるライン予告
     if (pv && pv.valid) {
       const k = .5 + .5 * Math.sin(now / 130);
