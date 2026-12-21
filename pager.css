@@ -41,3 +41,7 @@
 .slide-bg.real i { inset: 0; filter: none; opacity: 1; transform: none; }
 .slide-bg.real::before { background: linear-gradient(90deg, rgba(6,8,20,.15), rgba(6,8,20,.55)), linear-gradient(180deg, rgba(6,8,20,.1), rgba(6,8,20,.7)); }
 @media (max-width: 859px) { .slide-bg.real::before { background: linear-gradient(180deg, rgba(6,8,20,.35), rgba(6,8,20,.85)); } }
+
+/* 奥行きのある切りかえ */
+.pager { perspective: 1100px; perspective-origin: 50% 42%; }
+.slide { will-change: transform, opacity; backface-visibility: hidden; }

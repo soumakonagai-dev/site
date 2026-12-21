@@ -54,15 +54,29 @@
       [].forEach.call(dots.children, function (d, k) { d.setAttribute('aria-current', k === i); });
       if (history.replaceState) history.replaceState(null, '', '#' + slides[i].id);
     }
-    pager.addEventListener('scroll', function () { var i = Math.round(pager.scrollLeft / pager.clientWidth); if (i !== cur) show(i); }, { passive: true });
+    // めくるとき、いまのゲームは奥へ遠ざかり、次のゲームは奥から手前へ近づいてくる
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches, raf = 0;
+    function fx() {
+      raf = 0; var W = pager.clientWidth, x = pager.scrollLeft;
+      slides.forEach(function (s, i) {
+        var q = (i * W - x) / W, a = Math.abs(q), st = s.style;
+        if (a < .001) { st.transform = ''; st.opacity = ''; st.visibility = ''; return; }
+        if (a >= 1) { st.visibility = 'hidden'; return; }
+        st.visibility = '';
+        st.transform = 'translateX(' + (-q * W * .5) + 'px) translateZ(' + (-a * 420) + 'px) rotateY(' + (q * -10) + 'deg)';
+        st.opacity = String(Math.max(0, 1 - a * 1.1));
+      });
+    }
+    function sched() { if (!still && !raf) raf = requestAnimationFrame(fx); }
+    pager.addEventListener('scroll', function () { var i = Math.round(pager.scrollLeft / pager.clientWidth); if (i !== cur) show(i); sched(); }, { passive: true });
     prev.onclick = function () { go(cur - 1); }; next.onclick = function () { go(cur + 1); };
     document.addEventListener('keydown', function (e) {
       if (/INPUT|TEXTAREA|SELECT|VIDEO/.test(document.activeElement.tagName)) return;
       if (e.key === 'ArrowLeft') go(cur - 1); else if (e.key === 'ArrowRight') go(cur + 1);
     });
-    window.addEventListener('resize', function () { pager.style.scrollBehavior = 'auto'; pager.scrollLeft = cur * pager.clientWidth; pager.style.scrollBehavior = ''; });
+    window.addEventListener('resize', function () { pager.style.scrollBehavior = 'auto'; pager.scrollLeft = cur * pager.clientWidth; pager.style.scrollBehavior = ''; sched(); });
     ui.hidden = false;
     var start = Math.max(0, slides.findIndex(function (s) { return '#' + s.id === location.hash; }));
-    pager.style.scrollBehavior = 'auto'; pager.scrollLeft = start * pager.clientWidth; pager.style.scrollBehavior = ''; show(start);
+    pager.style.scrollBehavior = 'auto'; pager.scrollLeft = start * pager.clientWidth; pager.style.scrollBehavior = ''; show(start); sched();
   }
 })();
