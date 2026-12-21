@@ -2290,6 +2290,26 @@ function drawDarkness() {
   lctx.globalCompositeOperation = 'source-over';
   ctx.drawImage(lightCv, 0, 0, W, H);
 }
+// ステージの背景：奥の壁のようなもよう（柱のかげ・うすい光だまり・こけ）と、ふちの暗がり。雨のステージは灰色がかる
+const stageBgCache = {};
+function stageBackdrop() {
+  const rain = !!(L && L.rain), key = rain ? 'r' : 'n';
+  if (stageBgCache[key]) return stageBgCache[key];
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  let sd = rain ? 5 : 9; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const col = rain ? [150, 150, 175] : [90, 130, 220];
+  // 奥の柱（うすいたて長の四角と、かげ）
+  for (let x = 24; x < W; x += 96) { const gr = g.createLinearGradient(x, 0, x + 26, 0); gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(.5, `rgba(${col},.09)`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x, 0, 26, H); }
+  // 横のすじ（石組みのめじ）
+  g.fillStyle = `rgba(${col},.05)`; for (let y = 22; y < H; y += 44) g.fillRect(0, y, W, 1);
+  // 光だまり
+  for (let i = 0; i < 4; i++) { const x = rnd() * W, y = rnd() * H, r = 80 + rnd() * 90; const rg = g.createRadialGradient(x, y, 2, x, y, r); rg.addColorStop(0, `rgba(${col},.16)`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  // ちいさなほこり・きらめき
+  for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${rain ? '210,215,235' : '170,210,255'},${.1 + rnd() * .3})`; g.fillRect(rnd() * W | 0, rnd() * H | 0, 1, 1); }
+  // ふちの暗がり
+  const vg = g.createRadialGradient(W / 2, H / 2, H * .38, W / 2, H / 2, W * .66); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,4,16,.5)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  stageBgCache[key] = c; return c;
+}
 function draw() {
   ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.imageSmoothingEnabled = false;
   if (shake > 0 && state === 'play') { shake--; ctx.translate((Math.random() - .5) * shake * .4, (Math.random() - .5) * shake * .4); }
@@ -2301,6 +2321,7 @@ function draw() {
   if (state === 'select') { drawSelect(); drawBlob(); return drawToasts(); }
   if (state === 'badges') { drawBadges(); drawBlob(); return drawToasts(); }
 
+  ctx.drawImage(stageBackdrop(), 0, 0, W, H);
   drawZones();
   drawTiles();
   drawFluids();
@@ -2455,11 +2476,55 @@ function clearButtons() {
   const bw = 180, bh = 34, gap = 24, total = list.length * bw + (list.length - 1) * gap;
   return list.map((b, i) => Object.assign(b, { x: W / 2 - total / 2 + i * (bw + gap), y: 168, w: bw, h: bh }));
 }
+// タイトルの背景：月あかりの洞窟の湖。遠い山、光の筋、水面のゆれ、のぼるあわ（動かない部分は、いちど絵にして使いまわす）
+let titleBg = null;
+function buildTitleBg() {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0d1838'); sky.addColorStop(.45, '#1c2f66'); sky.addColorStop(.7, '#2b4a86'); sky.addColorStop(1, '#0a1630');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  // 月とそのまわりの光
+  const mx = W * .78, my = H * .22;
+  const mg = g.createRadialGradient(mx, my, 4, mx, my, H * .55); mg.addColorStop(0, 'rgba(210,235,255,.55)'); mg.addColorStop(.25, 'rgba(120,170,255,.2)'); mg.addColorStop(1, 'rgba(120,170,255,0)');
+  g.fillStyle = mg; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#eaf6ff'; g.beginPath(); g.arc(mx, my, 13, 0, 6.283); g.fill(); g.fillStyle = 'rgba(150,185,225,.55)'; g.beginPath(); g.arc(mx - 4, my - 3, 3.5, 0, 6.283); g.arc(mx + 4, my + 4, 2.4, 0, 6.283); g.fill();
+  // 星
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(220,235,255,${.25 + rnd() * .6})`; g.fillRect(rnd() * W | 0, rnd() * H * .5 | 0, 1, 1); }
+  // 遠い山（3そう。うしろほど青く、うすい）
+  [[.54, '#1e3a78', 38, 3], [.62, '#15295a', 30, 5], [.70, '#0d1c40', 24, 7]].forEach(([base, col, amp, sdv], k) => {
+    g.fillStyle = col; g.beginPath(); g.moveTo(0, H);
+    for (let x = 0; x <= W; x += 8) g.lineTo(x, H * base - Math.abs(Math.sin(x * .013 + sdv)) * amp - Math.sin(x * .041 + sdv * 2) * amp * .3);
+    g.lineTo(W, H); g.closePath(); g.fill();
+  });
+  // 水面（下の3分の1）：空の色をうつし、月の光の道
+  const wy = H * .76; const wg = g.createLinearGradient(0, wy, 0, H); wg.addColorStop(0, '#2c5aa0'); wg.addColorStop(.35, '#173a78'); wg.addColorStop(1, '#07122c');
+  g.fillStyle = wg; g.fillRect(0, wy, W, H - wy);
+  const rg = g.createLinearGradient(mx, wy, mx, H); rg.addColorStop(0, 'rgba(220,240,255,.55)'); rg.addColorStop(1, 'rgba(220,240,255,0)');
+  g.fillStyle = rg; for (let y = wy; y < H; y += 4) { const w = 8 + (y - wy) * .9 * (.6 + .4 * Math.sin(y * .7)); g.fillRect(mx - w / 2, y, w, 2); }
+  // 上から差す光の筋
+  g.save(); g.globalCompositeOperation = 'lighter';
+  [[.12, .06], [.34, .045], [.58, .05]].forEach(([fx, al]) => { const gr = g.createLinearGradient(0, 0, 0, H * .8); gr.addColorStop(0, `rgba(160,210,255,${al})`); gr.addColorStop(1, 'rgba(160,210,255,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(W * fx - 6, 0); g.lineTo(W * fx + 10, 0); g.lineTo(W * fx + 90, H * .8); g.lineTo(W * fx - 40, H * .8); g.closePath(); g.fill(); });
+  g.restore();
+  // ふちの暗がり
+  const vg = g.createRadialGradient(W / 2, H * .5, H * .4, W / 2, H * .5, W * .7); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(2,6,20,.55)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  titleBg = c;
+}
+function drawTitleBackdrop() {
+  if (!titleBg) buildTitleBg();
+  ctx.drawImage(titleBg, 0, 0, W, H);
+  const wy = H * .76;
+  // 水面のゆれ（明るい線がゆっくり流れる）
+  for (let i = 0; i < 26; i++) { const y = wy + 3 + (i * 7) % (H - wy - 3), x = ((i * 83 + frame * (.15 + (i % 4) * .08)) % (W + 60)) - 30, w = 14 + (i % 5) * 9; ctx.fillStyle = `rgba(200,230,255,${.1 + (i % 3) * .05})`; ctx.fillRect(x, y, w, 1); }
+  // のぼるあわ
+  for (let i = 0; i < 14; i++) { const x = (i * 71 + 20) % W + Math.sin(frame * .02 + i) * 4, y = H - ((frame * (.25 + (i % 4) * .12) + i * 47) % (H * .3)); ctx.strokeStyle = 'rgba(190,230,255,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 1.5 + (i % 3), 0, 6.283); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(x - 1, y - 1, 1, 1); }
+}
 function drawTitle() {
+  drawTitleBackdrop();
   for (let i = 0; i < 60; i++) {
     const x = (i * 97 + frame * (1 + i % 3)) % W, y = (i * 53 + frame * 3) % H;
     ctx.fillStyle = 'rgba(120,180,255,.3)'; ctx.fillRect(x, y, 1, 6);
   }
+  ctx.save(); ctx.shadowColor = 'rgba(80,190,255,.9)'; ctx.shadowBlur = 18; text('ミズツカイ', W / 2, 110, 44, '#9fe0ff', 'center'); ctx.restore();
   text('ミズツカイ', W / 2, 110, 44, '#7fd4ff', 'center');
   text('〜 水をあやつる謎解きアクション 〜', W / 2, 140, 14, '#cfe8ff', 'center');
   const lines = touchMode

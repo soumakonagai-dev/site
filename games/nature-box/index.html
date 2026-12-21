@@ -596,7 +596,12 @@ function step(){
 const cv=document.getElementById('cv');cv.width=W;cv.height=H;
 const ctx=cv.getContext('2d');const img=ctx.createImageData(W,H);const D=img.data;
 const BGR=new Float32Array(H),BGG=new Float32Array(H),BGB=new Float32Array(H);
-for(let y=0;y<H;y++){const f=y/H;BGR[y]=10+f*8;BGG[y]=14+f*10;BGB[y]=26+f*8;}
+// 空：上は深い藍いろ、しだいに明るい青、地平線ちかくは夕やけのような、あたたかい色
+for(let y=0;y<H;y++){const f=y/H,k=Math.min(1,f/.78),m=Math.max(0,(f-.5)/.35);
+ BGR[y]=8+k*k*70+m*m*95;BGG[y]=14+k*58+m*m*40;BGB[y]=44+k*92-m*30;}
+// 星（またたく）と月：星の位置は、いちど決めておく
+const STAR=new Uint8Array(N);{let sd=12345;for(let i=0;i<N;i++){sd=(sd*1103515245+12345)&0x7fffffff;const y=(i/W)|0;if(y<H*.5&&((sd>>8)%173)===0)STAR[i]=140+((sd>>16)&95);}}
+const MOONX=W*.8,MOONY=H*.16,MOONR=Math.max(5,H*.045);
 const HSTOPS=[[-200,70,0,150],[-40,30,50,255],[0,0,190,255],[20,22,32,44],[50,0,170,70],[100,235,225,0],[400,255,120,0],[1000,255,25,0],[2500,255,255,255]];
 const HC=[0,0,0];
 function heatCol(t){let a=HSTOPS[0];if(t<=a[0]){HC[0]=a[1];HC[1]=a[2];HC[2]=a[3];return;}
@@ -609,9 +614,12 @@ function render(){
   const t=type[i];let r,g,b;
   if(thermal){heatCol(T[i]);r=HC[0];g=HC[1];b=HC[2];if(t===EMPTY){r*=.4;g*=.4;b*=.4;}else if(t===WALL){r=g=b=60;}}
   else if(t===EMPTY){const y=(i/W)|0;r=BGR[y];g=BGG[y];b=BGB[y];const tt=T[i];
+   if(y<H*.5){const sv=STAR[i];if(sv){const tw=.55+.45*Math.sin(frame*.07+i*.37),q=sv*tw*(1-y/(H*.5));r+=q;g+=q;b+=q*1.05;}
+    const dx=(i%W)-MOONX,dy=y-MOONY,d2=dx*dx+dy*dy;if(d2<MOONR*MOONR*14){if(d2<MOONR*MOONR){const sh=.78+.22*((dx*.6+dy*.4)/MOONR);r=215*sh;g=225*sh;b=240*sh;if(((dx+3)*(dx+3)+(dy-1)*(dy-1))<MOONR*MOONR*.07){r-=24;g-=22;b-=14;}}else{const a=Math.max(0,1-Math.sqrt(d2)/(MOONR*3.7))*.35;r+=(190-r)*a;g+=(210-g)*a;b+=(255-b)*a;}}}
    if(tt>200){const a=Math.min((tt-200)/1500,.3);r+=(255-r)*a;g+=(120-g)*a;b+=(30-b)*a;}}
   else{
    const vv=(rv[i]-128)/128*VAR[t];r=CR[t]+vv;g=CG[t]+vv;b=CB[t]+vv;
+   if(ST[t]===SOL||ST[t]===POW||ST[t]===LIQ){const dk=1-.28*((i/W|0)/H);r*=dk;g*=dk;b*=dk;} // 下ほど、ほんのり暗く
    if(t===FIRE){const l=life[i],q=(rv[i]+frame*13)&63;
     if(aux[i]===STEAM){r=140+q;g=170+l*2;b=255;}else{r=255;g=Math.min(255,70+l*6+q);b=Math.min(200,l*2+(q>>1));}}
    else if(t===PLASMA){r=230;g=238;b=255;}
