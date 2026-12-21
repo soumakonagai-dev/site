@@ -592,66 +592,19 @@ function stageAt(x, y) {
 }
 
 function thumb(def, r) {
-  const s = (r.w - 24) / W, ox = r.x + 12, oy = r.y + 10, th = A.themeOf(def), TH = 90;
-  const X = v => ox + v * s, Y = v => oy + v * s * 0.9 - 6;
+  const s = (r.w - 24) / W, ox = r.x + 12, oy = r.y + 10, th = A.themeOf(def);
   ctx.save();
-  // 壁紙：上が明るく、下へ暗くなる。ランプの光だまりと、ふち取り
-  rr(ctx, ox, oy, W * s, TH, 8); ctx.clip();
-  const bgG = ctx.createLinearGradient(0, oy, 0, oy + TH);
-  bgG.addColorStop(0, rgb(th.paper, 1)); bgG.addColorStop(0.55, rgb(th.paper, 0.93)); bgG.addColorStop(1, rgb(th.deep, 0.9));
-  ctx.fillStyle = bgG; ctx.fillRect(ox, oy, W * s, TH);
-  const lg = ctx.createRadialGradient(ox + W * s * 0.5, oy - 6, 2, ox + W * s * 0.5, oy - 6, W * s * 0.55);
-  lg.addColorStop(0, 'rgba(255,248,205,.75)'); lg.addColorStop(0.5, 'rgba(255,236,170,.22)'); lg.addColorStop(1, 'rgba(255,236,170,0)');
-  ctx.fillStyle = lg; ctx.fillRect(ox, oy, W * s, TH);
-  ctx.fillStyle = 'rgba(255,255,255,.05)'; for (let x = ox + 6; x < ox + W * s; x += 9) ctx.fillRect(x, oy, 3, TH); // 縦じまの壁紙
-  // 影のところ（むらさき）：ふちを明るくして、深さを出す
-  for (const q of def.ink) {
-    const x = X(q.x), y = Y(q.y), w = q.w * s, h = q.h * s * 0.9;
-    const g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, 'rgba(92,70,170,.92)'); g.addColorStop(1, 'rgba(38,26,92,.95)');
-    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = 'rgba(190,170,255,.45)'; ctx.fillRect(x, y, w, 1.2);
-  }
-  // ものの影（床のそばで、うすくのびる）
-  for (const o of def.objects) for (const p of o.parts) if (o.solid !== false) {
-    const x = X(o.x - p.w / 2), y = Y(o.y + p.h / 2), w = Math.max(2, p.w * s);
-    const sg = ctx.createLinearGradient(x, 0, x + w + 14, 0); sg.addColorStop(0, 'rgba(30,18,50,.38)'); sg.addColorStop(1, 'rgba(30,18,50,0)');
-    ctx.fillStyle = sg; ctx.fillRect(x + w * 0.4, y - 1.5, w + 14, 3);
-  }
+  ctx.fillStyle = rgb(th.paper, 0.96); rr(ctx, ox, oy, W * s, 90, 8); ctx.fill();
+  ctx.clip();
+  for (const q of def.ink) { ctx.fillStyle = 'rgba(60,45,120,.85)'; ctx.fillRect(ox + q.x * s, oy + q.y * s * 0.9 - 6, q.w * s, q.h * s * 0.9); }
   for (const o of def.objects) for (const p of o.parts) {
-    const x = X(o.x - p.w / 2), y = Y(o.y - p.h / 2), w = p.w * s, h = Math.max(2.5, p.h * s * 0.9);
-    if (o.solid === false) { // すけた足場：砂いろで、ふちに点線
-      ctx.fillStyle = 'rgba(214,176,112,.78)'; ctx.fillRect(x, y, w, Math.max(2, p.h * s));
-      ctx.fillStyle = 'rgba(255,240,190,.7)'; ctx.fillRect(x, y, w, 1);
-    } else { // 木のいた：木目つき
-      const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#c68a48'); g.addColorStop(0.5, '#93592a'); g.addColorStop(1, '#5c3418');
-      ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
-      ctx.fillStyle = 'rgba(255,225,170,.55)'; ctx.fillRect(x, y, w, 1);
-      ctx.fillStyle = 'rgba(40,20,6,.45)'; ctx.fillRect(x, y + h - 1, w, 1);
-      ctx.fillStyle = 'rgba(60,30,10,.25)'; for (let k = 0; k < Math.min(w, h) / 3; k++) ctx.fillRect(x + (w > h ? k * 5 + 2 : 0), y + (w > h ? 0 : k * 5 + 2), w > h ? 1 : w, w > h ? h : 1);
-    }
+    if (o.solid === false) { ctx.fillStyle = 'rgba(200,160,100,.9)'; ctx.fillRect(ox + (o.x - p.w / 2) * s, oy + (o.y - p.h / 2) * s * 0.9 - 6, p.w * s, Math.max(2, p.h * s)); }
+    else { ctx.fillStyle = '#8d5a2b'; ctx.fillRect(ox + (o.x - p.w / 2) * s, oy + (o.y - p.h / 2) * s * 0.9 - 6, p.w * s, Math.max(2.5, p.h * s * 0.9)); }
   }
-  for (const d of def.doors || []) { // とびら：木のとびらに金のとって
-    const x = X(d.x), y = Y(d.y), w = Math.max(2.5, d.w * s), h = Math.max(2.5, d.h * s * 0.9);
-    const g = ctx.createLinearGradient(x, 0, x + w, 0);
-    if (d.invert) { g.addColorStop(0, '#f3d69a'); g.addColorStop(1, '#c79a52'); } else { g.addColorStop(0, '#7a4a26'); g.addColorStop(1, '#41230f'); }
-    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = 'rgba(255,214,120,.9)'; ctx.beginPath(); ctx.arc(x + w * 0.5, y + h * 0.5, 1.1, 0, TAU); ctx.fill();
-  }
-  const e = def.exit; // 出口：光がもれる
-  const ex = X(e.x), ey = Y(e.y), ew = e.w * s, eh = e.h * s * 0.9;
-  const eg = ctx.createRadialGradient(ex + ew / 2, ey + eh / 2, 1, ex + ew / 2, ey + eh / 2, 14);
-  eg.addColorStop(0, 'rgba(255,230,120,.9)'); eg.addColorStop(1, 'rgba(255,230,120,0)'); ctx.fillStyle = eg; ctx.fillRect(ex - 14, ey - 14, ew + 28, eh + 28);
-  const ek = ctx.createLinearGradient(0, ey, 0, ey + eh); ek.addColorStop(0, '#fff3a8'); ek.addColorStop(1, '#f0b43a');
-  ctx.fillStyle = ek; ctx.fillRect(ex, ey, Math.max(2, ew), Math.max(3, eh));
-  const px = X(def.start[0]), py = Y(def.start[1]) - 2; // はじまり：オレンジの光
-  const pg = ctx.createRadialGradient(px, py, 0.5, px, py, 7); pg.addColorStop(0, 'rgba(255,170,100,.95)'); pg.addColorStop(1, 'rgba(255,120,60,0)');
-  ctx.fillStyle = pg; ctx.fillRect(px - 8, py - 8, 16, 16);
-  ctx.fillStyle = '#ff8a50'; ctx.beginPath(); ctx.arc(px, py, 3, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(px - 0.8, py - 0.9, 0.9, 0, TAU); ctx.fill();
-  // しあげ：下のかげり
-  const vg = ctx.createLinearGradient(0, oy, 0, oy + TH); vg.addColorStop(0.7, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(20,10,30,.28)');
-  ctx.fillStyle = vg; ctx.fillRect(ox, oy, W * s, TH);
+  for (const d of def.doors || []) { ctx.fillStyle = d.invert ? '#e6c07c' : '#5a3418'; ctx.fillRect(ox + d.x * s, oy + d.y * s * 0.9 - 6, Math.max(2, d.w * s), Math.max(2, d.h * s * 0.9)); }
+  const e = def.exit; ctx.fillStyle = '#ffd65a'; ctx.fillRect(ox + e.x * s, oy + e.y * s * 0.9 - 6, e.w * s, e.h * s * 0.9);
+  ctx.fillStyle = '#ec7a4c'; ctx.beginPath(); ctx.arc(ox + def.start[0] * s, oy + def.start[1] * s * 0.9 - 8, 3.2, 0, TAU); ctx.fill();
   ctx.restore();
-  ctx.save(); ctx.strokeStyle = 'rgba(255,240,200,.35)'; ctx.lineWidth = 1; rr(ctx, ox + 0.5, oy + 0.5, W * s - 1, TH - 1, 8); ctx.stroke(); ctx.restore();
 }
 
 function drawTitle() {

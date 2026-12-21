@@ -94,50 +94,12 @@ function blob(x, y, r, col, a) {
   g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0));
   ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
-// 背景のおくゆき：ゆっくり流れる星雲（テーマの色）と、遠い惑星、ふちの暗がり（どれも、いちど絵にして使いまわす）
-const nebCache = {};
-function nebula(idx, th) {
-  if (nebCache[idx]) return nebCache[idx];
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  let sd = 17 + idx * 13; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const cols = th.blobs && th.blobs.length ? th.blobs : ['#6a5cff', '#2a8cff'];
-  // 上下がつながるように、はしを折り返して描く
-  for (let i = 0; i < 9; i++) {
-    const x = rnd() * W, y = rnd() * H, r = 90 + rnd() * 150, col = cols[i % cols.length], sx = 1.4 + rnd() * 1.2, rot = rnd() * 3;
-    for (const dy of [0, H, -H]) {
-      g.save(); g.translate(x, y + dy); g.rotate(rot); g.scale(sx, 1);
-      const gr = g.createRadialGradient(0, 0, 0, 0, 0, r); gr.addColorStop(0, rgba(col, .26)); gr.addColorStop(.55, rgba(col, .1)); gr.addColorStop(1, rgba(col, 0));
-      g.fillStyle = gr; g.fillRect(-r, -r, r * 2, r * 2); g.restore();
-    }
-  }
-  // 明るい星のかたまり
-  for (let i = 0; i < 70; i++) { const x = rnd() * W, y = rnd() * H, a = .15 + rnd() * .5; g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(x, y, 1, 1); }
-  // 遠い惑星（テーマの色）：しまもようと、かげ、まわりの光
-  if (idx % 2 === 0) {
-    const px = W * (.2 + rnd() * .6), py = H * (.2 + rnd() * .4), pr = 34 + rnd() * 26, col = cols[0];
-    const halo = g.createRadialGradient(px, py, pr * .8, px, py, pr * 2.2); halo.addColorStop(0, rgba(col, .35)); halo.addColorStop(1, rgba(col, 0)); g.fillStyle = halo; g.fillRect(px - pr * 3, py - pr * 3, pr * 6, pr * 6);
-    g.save(); g.beginPath(); g.arc(px, py, pr, 0, 7); g.clip();
-    const pg = g.createLinearGradient(px, py - pr, px, py + pr); pg.addColorStop(0, rgba(col, .85)); pg.addColorStop(1, rgba('#0a0a22', .95)); g.fillStyle = pg; g.fillRect(px - pr, py - pr, pr * 2, pr * 2);
-    for (let k = -4; k <= 4; k++) { g.fillStyle = `rgba(255,255,255,${.05 + (k & 1) * .04})`; g.fillRect(px - pr, py + k * pr * .22, pr * 2, pr * .1); }
-    const sh = g.createRadialGradient(px - pr * .4, py - pr * .4, pr * .1, px + pr * .3, py + pr * .3, pr * 1.3); sh.addColorStop(0, 'rgba(255,255,255,.28)'); sh.addColorStop(.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,12,.7)'); g.fillStyle = sh; g.fillRect(px - pr, py - pr, pr * 2, pr * 2);
-    g.restore();
-  }
-  return (nebCache[idx] = c);
-}
-let vigCache = null;
-function bgVignette() {
-  if (vigCache) return vigCache;
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-  const gr = g.createRadialGradient(W / 2, H * .5, H * .3, W / 2, H * .5, H * .75); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,10,.5)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  return (vigCache = c);
-}
 function drawBG(idx) {
   const th = BG_THEMES[idx] || BG_THEMES[0], t = ui.tick;
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, th.top); g.addColorStop(1, th.bot);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   blob(120 + Math.sin(t * 0.004) * 60, 180 + Math.cos(t * 0.003) * 40, 260, th.blobs[0], 0.28);
   blob(380 + Math.cos(t * 0.005) * 50, 480 + Math.sin(t * 0.004) * 60, 280, th.blobs[1], 0.22);
-  { const nb = nebula(idx, th), off = (t * 0.18) % H; ctx.drawImage(nb, 0, off); ctx.drawImage(nb, 0, off - H); }
   switch (th.kind) {
     case 'stars':
       for (const p of BGP) {
@@ -205,7 +167,6 @@ function drawBG(idx) {
       for (const p of BGP) { p.y -= 0.5 + p.s * 1.5; p.x += Math.sin(t * 0.02 + p.ph) * 0.3; if (p.y < -4) { p.y = H + 4; p.x = Math.random() * W; } ctx.fillStyle = `rgba(255,${120 + p.s * 100 | 0},60,${0.3 + p.s * 0.5})`; ctx.fillRect(p.x, p.y, 2, 2); }
       break;
   }
-  ctx.drawImage(bgVignette(), 0, 0);
 }
 
 // ===== 機体 =====

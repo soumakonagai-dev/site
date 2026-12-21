@@ -885,23 +885,9 @@ function drawBackground(cx, theme) {
       break;
     default: // field
       skyGradient(THEMES.field.sky);
-      { // 太陽：まわりのやわらかい光と、ゆっくり回る光の筋
-        const sx = W * 0.8, sy = 44, gr = ctx.createRadialGradient(sx, sy, 4, sx, sy, 110);
-        gr.addColorStop(0, 'rgba(255,250,200,.95)'); gr.addColorStop(.18, 'rgba(255,240,170,.4)'); gr.addColorStop(1, 'rgba(255,240,170,0)');
-        ctx.fillStyle = gr; ctx.fillRect(sx - 110, sy - 110, 220, 220);
-        ctx.save(); ctx.translate(sx, sy); ctx.rotate(frame * 0.002); ctx.fillStyle = 'rgba(255,248,200,.06)';
-        for (let k = 0; k < 8; k++) { ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-14, -150); ctx.lineTo(14, -150); ctx.closePath(); ctx.fill(); }
-        ctx.restore();
-        ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(sx, sy, 13, 0, Math.PI * 2); ctx.fill();
-      }
       softClouds(cx, 0.1, 160, 'rgba(255,255,255,.75)', 24, 50);
-      for (let i = 0; i < 4; i++) { // とんでいく小鳥（Vの字）
-        const bx = ((frame * (0.35 + i * 0.07) + i * 97 - cx * 0.08) % (W + 60)) - 30, by = 36 + i * 16 + Math.sin(frame / 22 + i) * 4, fl = Math.sin(frame / 5 + i * 2) * 2.5;
-        ctx.strokeStyle = 'rgba(60,70,90,.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx - 4, by - fl); ctx.lineTo(bx, by); ctx.lineTo(bx + 4, by - fl); ctx.stroke();
-      }
       ridge(cx, 0.15, 170, 50, '#a8d8d0', 1);
       ridge(cx, 0.3, 195, 40, '#7cc4a0', 3);
-      { const hz = ctx.createLinearGradient(0, 150, 0, 215); hz.addColorStop(0, 'rgba(255,255,255,0)'); hz.addColorStop(1, 'rgba(255,255,230,.25)'); ctx.fillStyle = hz; ctx.fillRect(0, 150, W, 65); } // 地平線のもや
       treeline(cx, 0.5, 215, 30, '#4aa070', false, 5);
   }
 }
