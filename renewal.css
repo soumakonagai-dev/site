@@ -192,3 +192,7 @@ html::after { content: ""; position: fixed; inset: 0; z-index: 55; pointer-event
 .upd-toast .upd-x { position: absolute; top: 0; right: 0; }
 .upd-see { justify-self: start; margin-top: 4px; font: 13px var(--pixel); color: #0e1226; background: var(--brand); border: 0; border-radius: 8px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
 @keyframes upd-in { from { opacity: 0; transform: translateY(14px); } }
+
+.upd-big { font: 11px var(--pixel); font-style: normal; color: #0e1226; background: #8fe7ff; border-radius: 4px; padding: 1px 6px; }
+.upd-body ul { margin: 2px 0 6px; padding-left: 1.2em; display: grid; gap: 3px; }
+.upd-body li::marker { color: #8fe7ff; }

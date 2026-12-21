@@ -10,8 +10,8 @@
   function ymd(s) { var m = String(s).match(/(\d+)-(\d+)-(\d+)/); return m ? m[1] + '年' + (+m[2]) + '月' + (+m[3]) + '日' : s; }
   function item(u, open, latest) {
     var d = document.createElement('details'); d.className = 'upd-item'; if (open) d.open = true;
-    d.innerHTML = '<summary><span class="upd-date">' + ymd(u.date) + '</span>' + (latest ? '<em class="upd-new">最新</em>' : '') + '<span class="upd-title">' + esc(u.title) + '</span></summary>' +
-      '<div class="upd-body"><p class="upd-sum">' + esc(u.summary || '') + '</p><dl>' + (u.items || []).map(function (i) { return '<dt>' + esc(i.head) + '</dt><dd>' + esc(i.body) + '</dd>'; }).join('') + '</dl></div>';
+    d.innerHTML = '<summary><span class="upd-date">' + ymd(u.date) + '</span>' + (latest ? '<em class="upd-new">最新</em>' : '') + (u.big ? '<em class="upd-big">大きな更新</em>' : '') + '<span class="upd-title">' + esc(u.title) + '</span></summary>' +
+      '<div class="upd-body' + (u.big ? ' big' : '') + '"><p class="upd-sum">' + esc(u.summary || '') + '</p><dl>' + (u.items || []).map(function (i) { var b = i.body; return '<dt>' + esc(i.head) + '</dt><dd>' + (Array.isArray(b) ? '<ul>' + b.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : esc(b)) + '</dd>'; }).join('') + '</dl></div>';
     return d;
   }
   function close() { if (panel) { panel.remove(); panel = null; btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onOut, true); } }

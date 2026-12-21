@@ -9,7 +9,7 @@
     pager.textContent = '';
     games.forEach(function (g, i) {
       var link = g.querySelector('.play'), img = g.querySelector('.game-media img');
-      var slug = (link.getAttribute('href').match(/games\/([^/]+)\//) || [])[1];
+      var slug = link.getAttribute('data-slug') || (link.getAttribute('href').match(/games\/([^/]+)\//) || link.getAttribute('href').match(/#([\w-]+)$/) || [])[1];
       var s = document.createElement('section'); s.className = 'slide'; s.id = slug; s.setAttribute('style', g.getAttribute('style'));
       s.setAttribute('aria-label', g.querySelector('.game-title').textContent);
       var bg = document.createElement('div'); bg.className = 'slide-bg'; bg.setAttribute('aria-hidden', 'true');
@@ -27,7 +27,7 @@
         body.appendChild(c.cloneNode(true));
       });
       var vd = body.querySelector('.video'); if (vd) vd.dataset.title = g.querySelector('.game-title').textContent + ' 解説動画';
-      var pl = document.createElement('a'); pl.className = 'play'; pl.href = link.getAttribute('href'); pl.textContent = '▶ あそぶ';
+      var pl = document.createElement('a'); pl.className = 'play'; pl.href = 'games/' + slug + '/'; pl.textContent = '▶ あそぶ';
       body.appendChild(pl);
       if (window.SGL) SGL.mount(body, slug, g.querySelector('.game-title').textContent);
       inner.appendChild(shot); inner.appendChild(body);

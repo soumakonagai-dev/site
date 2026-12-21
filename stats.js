@@ -12,7 +12,8 @@
   }
   function hit(key) { try { sessionStorage.removeItem('sgl:' + key); } catch (e) {} return fetch(B + '/hit/' + NS + '/' + key, { keepalive: true }).catch(function () {}); }
   function fmt(n) { return n >= 10000 ? (n / 10000).toFixed(1) + '万' : String(n); }
-  function slugOf(a) { var m = (a.getAttribute('href') || '').match(/games\/([^/]+)\//); return m && m[1]; }
+  function slugOf(a) { var m = (a.getAttribute('href') || '').match(/games\/([^/]+)\//); return m && m[1]; } // 本物のゲームへのリンクだけ
+  function cardSlug(a) { return a.getAttribute('data-slug') || slugOf(a); }
 
   // 「あそぶ」を押した回数（同じ端末・同じゲームは30分に1回だけ数える）
   function onPlay(e) {
@@ -39,7 +40,7 @@
   function initIndex() {
     var cards = [].slice.call(document.querySelectorAll('#games .game')); if (!cards.length) return;
     cards.forEach(function (g, i) {
-      var a = g.querySelector('.play'), slug = a && slugOf(a); if (!slug) return;
+      var a = g.querySelector('.play'), slug = a && cardSlug(a); if (!slug) return;
       var d = document.createElement('p'); d.className = 'game-stat'; d.innerHTML = '<span class="st-play"></span>';
       var act = g.querySelector('.game-actions'); act.parentNode.insertBefore(d, act);
       setTimeout(function () { line(slug, d, false); }, i * 180);
