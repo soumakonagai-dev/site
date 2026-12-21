@@ -69,6 +69,21 @@
     }
     function sched() { if (!still && !raf) raf = requestAnimationFrame(fx); }
     pager.addEventListener('scroll', function () { var i = Math.round(pager.scrollLeft / pager.clientWidth); if (i !== cur) show(i); sched(); }, { passive: true });
+    // 「あそぶ」を押したら、背景の奥へ吸いこまれるように進んでから、ゲームが始まる
+    var going = false;
+    pager.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a.play'); if (!a || going || still) return;
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !/games\/[^/]+\//.test(a.getAttribute('href') || '')) return;
+      var sl = a.closest('.slide'), bg = sl && sl.querySelector('.slide-bg'), inner = sl && sl.querySelector('.slide-inner'); if (!bg || !inner) return;
+      e.preventDefault(); going = true; var href = a.href, D = 650, ez = 'cubic-bezier(.5,0,.9,.5)';
+      var fl = document.createElement('div'); fl.className = 'dive-flash'; document.body.appendChild(fl);
+      pager.style.overflow = 'hidden'; sl.style.overflow = 'hidden';
+      bg.animate([{ transform: 'scale(1)' }, { transform: 'scale(2.6)' }], { duration: D, easing: ez, fill: 'forwards' });
+      inner.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.7)', opacity: 0 }], { duration: D * .75, easing: 'ease-in', fill: 'forwards' });
+      fl.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: D, fill: 'forwards' });
+      setTimeout(function () { location.href = href; }, D);
+      setTimeout(function () { going = false; fl.remove(); pager.style.overflow = ''; sl.style.overflow = ''; bg.getAnimations().forEach(function (x) { x.cancel(); }); inner.getAnimations().forEach(function (x) { x.cancel(); }); }, D + 2500); // 戻ってきたときのため
+    });
     prev.onclick = function () { go(cur - 1); }; next.onclick = function () { go(cur + 1); };
     document.addEventListener('keydown', function (e) {
       if (/INPUT|TEXTAREA|SELECT|VIDEO/.test(document.activeElement.tagName)) return;
