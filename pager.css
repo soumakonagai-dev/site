@@ -43,8 +43,8 @@
 @media (max-width: 859px) { .slide-bg.real::before { background: linear-gradient(180deg, rgba(6,8,20,.35), rgba(6,8,20,.85)); } }
 
 /* 奥行きのある切りかえ */
-.pager { perspective: 1100px; perspective-origin: 50% 42%; }
-.slide { will-change: transform, opacity; backface-visibility: hidden; }
+.slide { will-change: opacity; }
+.slide-bg, .slide-inner { backface-visibility: hidden; }
 
 .dive-flash { position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 45%, rgba(150,230,255,.55), rgba(6,8,20,1) 70%); }
 
