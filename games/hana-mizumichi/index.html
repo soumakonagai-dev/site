@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja">
+<head><script src="../../gate.js?v=411f446b"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>はなの水みち</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#1c1630;color:#fff7ea;
+    font-family:"Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+    padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+  button{font:inherit;color:#4a2b1c;cursor:pointer;border:0;border-radius:14px;background:linear-gradient(#fff6dc,#f2cf8e);
+    box-shadow:0 3px 0 #a9743f,0 5px 10px rgba(0,0,0,.35);font-weight:bold}
+  button:active{transform:translateY(2px);box-shadow:0 1px 0 #a9743f}
+  button:focus-visible{outline:3px solid #8fe3ff;outline-offset:2px}
+  button:disabled{filter:grayscale(.8) brightness(.55);cursor:default}
+  #title{justify-content:center;gap:16px;background:radial-gradient(circle at 50% 25%,#ffe6b8 0,#8fd0ee 30%,#4c7fc0 62%,#3a2b56 100%)}
+  h1{margin:0;font-size:clamp(34px,11vw,54px);letter-spacing:.06em;color:#fffdf4;text-align:center;
+    text-shadow:0 3px 0 #2e6fa8,0 6px 0 #234a7a,0 10px 18px rgba(0,0,0,.35)}
+  h1 small{display:block;font-size:14px;letter-spacing:.3em;text-shadow:0 2px 4px #234a7a}
+  #titleart{width:min(94vw,440px);aspect-ratio:36/19}
+  .big{width:min(70vw,250px);padding:14px;font-size:20px}
+  .row{display:flex;gap:10px}
+  .row button,.bar button{padding:9px 14px;font-size:14px}
+  #select,#book{background:linear-gradient(#2d2350,#171228)}
+  .bar{width:100%;max-width:460px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0}
+  .bar h2{margin:0;font-size:17px;text-align:center;flex:1}
+  .scroll{flex:1;width:100%;max-width:460px;overflow-y:auto;touch-action:pan-y;padding:2px 4px 30px}
+  .ch{border-radius:18px;padding:10px 12px 16px;margin-bottom:12px;border:2px solid rgba(255,255,255,.22)}
+  .ch h3{margin:0 0 10px;font-size:16px;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+  .t0{background:linear-gradient(135deg,#4f9fc8,#5d9c4e)} .t1{background:linear-gradient(135deg,#d9825e,#6d4f8c)}
+  .t2{background:linear-gradient(135deg,#3f8fa0,#4c4683)} .t3{background:linear-gradient(135deg,#a3473c,#46202c)}
+  .t4{background:linear-gradient(135deg,#2c3578,#171a3c)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .grid button{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .grid b{font-size:21px;line-height:1.1}.grid i{font-style:normal;font-size:12px;color:#d88a00}
+  #play{gap:5px}
+  #play .bar h2{font-size:14.5px;line-height:1.3}
+  #play .bar button{padding:8px 9px;font-size:13px;white-space:nowrap}
+  #help{padding:4px 10px;font-size:12px;border-radius:9px}
+  .tools{width:100%;max-width:460px;display:flex;align-items:center;gap:8px;font-size:12px}
+  .tools span{flex:1;color:#ffe9c4}
+  .tools button{padding:6px 14px;font-size:14px;border-radius:10px}
+  .deck{width:100%;max-width:460px;display:flex;gap:8px;padding-bottom:8px}
+  #tray{flex:1;display:flex;gap:7px;overflow-x:auto;touch-action:pan-x;padding:2px 2px 5px}
+  .item{flex:none;width:82px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;font-size:10px}
+  .item canvas{width:60px;height:40px}
+  #pour{width:92px;height:68px;font-size:16px;line-height:1.25;color:#063a5c;background:linear-gradient(#d6f4ff,#6cc8f2);box-shadow:0 4px 0 #2a7ba8,0 6px 12px rgba(0,0,0,.4);touch-action:none}
+  #pour.on{transform:translateY(3px);box-shadow:0 1px 0 #2a7ba8;filter:brightness(1.12)}
+  .status{width:100%;max-width:460px;display:flex;align-items:center;gap:8px;font-size:13px}
+  .meter{flex:1;height:9px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}
+  .meter div{height:100%;background:linear-gradient(90deg,#c98a50,#f4d089)}
+  #stars{color:#ffd34d;font-size:16px;letter-spacing:2px}
+  #hint{margin:0;width:100%;max-width:460px;font-size:12.5px;line-height:1.4;min-height:2.8em;display:flex;align-items:center;
+    justify-content:center;text-align:center;color:#ffe9c4}
+  .stage{flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:flex-start;container-type:size}
+  #board{width:min(100cqw,calc(100cqh * 360 / 560));aspect-ratio:36/56;border-radius:12px;touch-action:none;
+    box-shadow:0 0 0 3px #8a6448,0 8px 24px rgba(0,0,0,.5)}
+  #result{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,10,30,.45);z-index:5}
+  .panel{width:min(84vw,320px);text-align:center;border-radius:22px;padding:20px 18px;color:#4a2b1c;
+    background:linear-gradient(#fffaf0,#ffe6bd);border:4px solid #b8824c;box-shadow:0 16px 40px rgba(0,0,0,.5);animation:pop .35s ease-out}
+  .lose .panel{background:linear-gradient(#eeeaf4,#cfc6da);border-color:#7b6a92}
+  .panel h2{margin:0;font-size:25px}#rstars{font-size:36px;color:#e8a200;min-height:8px}.panel p{font-size:13.5px;margin:8px 0 14px}
+  .panel .row{justify-content:center;flex-wrap:wrap}
+  @keyframes pop{from{transform:scale(.6);opacity:0}}
+  .card{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.09);border-radius:16px;padding:6px 12px;margin-bottom:8px}
+  .card canvas{width:75px;height:80px;flex:none}.card p{margin:0;font-size:13px;line-height:1.6}
+  @media (prefers-reduced-motion:reduce){.panel{animation:none}}
+</style>
+</head>
+<body>
+  <div id="title" class="screen">
+    <h1><small>じょうろと植物の水パズル</small>はなの水みち</h1>
+    <canvas id="titleart" width="720" height="380" aria-hidden="true"></canvas>
+    <button class="big" id="go">はじめる</button>
+    <div class="row"><button id="openbook">花の図鑑</button><button class="snd">♪</button></div>
+  </div>
+
+  <div id="select" class="screen" hidden>
+    <div class="bar"><button id="selback">← もどる</button><h2>お部屋をえらぶ</h2><span id="total"></span></div>
+    <div class="scroll" id="chapters"></div>
+  </div>
+
+  <div id="book" class="screen" hidden>
+    <div class="bar"><button id="bookback">← もどる</button><h2>花の図鑑</h2><span></span></div>
+    <div class="scroll">
+      <div id="flowers"></div>
+      <div class="card"><p><b>あそび方</b><br>じょうろと道具はドラッグで動かし、橙のつまみで回す。「水をそそぐ」は押している間だけ出る。<br>番号の花は小さい順。熱は水を蒸発させ、ふきんは水を吸う。色ガラスを通ると水の色が変わる。</p></div>
+    </div>
+  </div>
+
+  <div id="play" class="screen" hidden>
+    <div class="bar"><button id="back">≡ 一覧</button><h2 id="name"></h2><button class="snd">♪</button><button id="retry">↻ 水を戻す</button></div>
+    <div class="status"><span id="stars"></span><span>じょうろの水</span><div class="meter"><div id="gauge"></div></div><button id="help">ヒント</button></div>
+    <p id="hint"></p>
+    <div class="stage"><canvas id="board" aria-label="お部屋。道具とじょうろをドラッグで動かす"></canvas></div>
+    <div class="tools"><span id="selname"></span><button id="turnl" aria-label="左に回す">↺</button><button id="turnr" aria-label="右に回す">↻</button><button id="flip">裏返す</button><button id="stow">しまう</button></div>
+    <div class="deck"><div id="tray"></div><button id="pour">水を<br>そそぐ</button></div>
+    <div id="result" hidden>
+      <div class="panel">
+        <h2 id="rtitle"></h2><div id="rstars"></div><p id="rtext"></p>
+        <div class="row"><button id="list">一覧</button><button id="again">もう一度</button><button id="next">次へ →</button></div>
+      </div>
+    </div>
+  </div>
+
+<script src="js/sim.js?v=411f446b"></script>
+<script src="js/levels.js?v=411f446b"></script>
+<script src="js/audio.js?v=411f446b"></script>
+<script src="js/art.js?v=411f446b"></script>
+<script src="js/rooms.js?v=411f446b"></script>
+<script src="js/props.js?v=411f446b"></script>
+<script src="js/game.js?v=411f446b"></script>
+</body>
+</html>
