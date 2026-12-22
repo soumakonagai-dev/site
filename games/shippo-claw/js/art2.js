@@ -208,7 +208,12 @@ function quadBeast(c, t, id, s) {
   const O = dense([[-172 - sn, -104], [-162 - sn, -122], [-134 - sn * .4, -140], [-108, -151], [-82, -152 - hump * .3], [-52, -146 - hump], [-8, -143 - hump * .6], [50, -141], [104, -134], [132, -108], [134, -76 + slim], [112, -54 + slim * .5], [70, -50 + slim], [20, -48 + slim], [-26, -52 + slim], [-62, -58], [-88, -78], [-108, -84], [-132, -76], [-158, -80], [-172 - sn, -92]], true, 8);
   if (!scaly) tufts(c, O, pal, { step: 5, len: s.fluff || 12, seed: 3, skip: (p) => p[1] > -60 && p[0] > -60 });
   SK(O, pal, { seed: sd + 2, top: mix(m, l, .5), len: s.len || 14 });
-  if (scaly) { c.save(); pathOf(c, O); c.clip(); const bp = dense([[-176 - sn, -86], [-130, -78], [-60, -66], [20, -62], [110, -64], [140, -84], [140, -20], [-176 - sn, -20]], true, 5); skin(c, bp, { d: mix(l, m, .5), m: mix(l, '#ffffff', .45), l: '#ffffff' }, { kind: 'plain', line: 0, shade: 0 }); c.lineWidth = 2.2; c.strokeStyle = mix(m, d, .3) + '88'; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(-150 - sn + i * 34, -80 + Math.min(i, 4) * 3); c.quadraticCurveTo(-146 - sn + i * 34, -62, -150 - sn + i * 34 + 6, -46); c.stroke(); } c.restore(); }
+  if (scaly) {
+    c.save(); pathOf(c, O); c.clip(); const bx = -176 - sn, lt = mix(l, '#ffffff', .45);
+    const g = c.createLinearGradient(0, -96, 0, -54); g.addColorStop(0, lt + '00'); g.addColorStop(.55, mix(l, m, .25) + 'cc'); g.addColorStop(1, lt); c.fillStyle = g; c.fillRect(bx, -96, 320 + sn, 76);
+    for (let i = 0; i < 15; i++) { const x = bx + 14 + i * 20, y = -76 + Math.sin(i * .55) * 7 + Math.min(i, 5) * 1.6; const P = dense([[x - 12, y + 2], [x, y - 5], [x + 13, y + 1], [x + 11, y + 20], [x, y + 26], [x - 10, y + 20]], true, 5); pathOf(c, P); c.fillStyle = vg(c, y - 5, y + 26, lt, mix(l, m, .2), mix(m, d, .35)); c.globalAlpha = .88; c.fill(); c.globalAlpha = 1; curve(c, [[x - 10, y + 3], [x, y - 3], [x + 11, y + 2]], 1.4, '#ffffff99'); curve(c, [[x + 13, y + 2], [x + 11, y + 19], [x + 1, y + 25]], 1.6, mix(d, '#000000', .25) + 'aa'); }
+    c.restore(); pathOf(c, O); c.lineWidth = 4.6; c.strokeStyle = OUT; c.stroke();
+  }
   // きんにくの流れ
   c.save(); pathOf(c, O); c.clip(); c.lineCap = 'round';
   for (const [P, col] of [[[[76, -122], [112, -100], [118, -66]], mix(d, m, .5)], [[[-72, -116], [-40, -100], [-34, -70]], mix(d, m, .5)], [[[-34, -140], [-6, -120], [20, -80]], mix(d, m, .3)]]) { curve(c, P, 3.4, col + 'aa'); curve(c, P.map(p => [p[0] - 4, p[1] - 3]), 2, mix(l, '#ffffff', .3) + '88'); }
@@ -256,7 +261,11 @@ function birdBeast(c, t, id, s) {
     const P = taper([[sx, sy], [sx + Math.cos(an - .12) * L * .5, sy + Math.sin(an - .12) * L * .5], [sx + Math.cos(an) * L, sy + Math.sin(an) * L]], w0, w0 * .55, .1);
     skin(c, P, { d, m: col, l: mix(col, l, .5) }, { kind: 'feather', sz: 10, lw: 3.8, den: 40 }); curve(c, dense([[sx, sy], [sx + Math.cos(an) * L, sy + Math.sin(an) * L]], false, 3), 1.8, mix(l, '#ffffff', .5) + 'aa');
   }
-  const cov = dense([[-6, -112], [2, -150], [38, -170], [82, -150], [90, -112], [60, -84], [24, -82]], true, 8); FE(cov, { d, m, l: mix(l, '#ffffff', .2) }, { sz: 13, lw: 4.6 });
+  const cov = dense([[-10, -112], [-6, -144], [18, -164], [48, -160], [80, -138], [122, -98], [98, -102], [100, -84], [76, -94], [68, -72], [50, -90], [30, -74], [20, -96], [2, -88], [2, -106]], true, 8); FE(cov, { d, m, l: mix(l, '#ffffff', .2) }, { sz: 12, lw: 4.2 });
+  for (const [row, n, x0, y0, len, col] of [[0, 5, 10, -108, 54, mix(m, d, .25)], [1, 4, 4, -126, 46, m], [2, 3, 6, -143, 38, mix(m, l, .45)]]) for (let i = 0; i < n; i++) {
+    const sx = x0 + i * 15, sy = y0 + i * (3 + row), tip = [sx + len, sy + len * .5 + f * 1.5];
+    const P = taper([[sx, sy], [(sx + tip[0]) / 2, (sy + tip[1]) / 2 - 6], tip], 3, .6, 5.5, 10); pathOf(c, P); c.fillStyle = vg(c, sy - 6, tip[1] + 6, mix(col, l, .4), col, mix(col, d, .5)); c.fill(); c.lineWidth = 1.5; c.strokeStyle = mix(d, '#000000', .4); c.stroke(); curve(c, [[sx + 3, sy + 1], [(sx + tip[0]) / 2, (sy + tip[1]) / 2 - 2], [tip[0] - 4, tip[1] - 2]], .9, mix(col, '#ffffff', .55));
+  }
   // くちばし
   const bk = taper([[-66, -166 + b], [-90, -160 + b], [-114, -146 + b]], 20, 3, .1); skin(c, bk, { d: '#a8601c', m: '#f0a838', l: '#ffe27a' }, { kind: 'plate', lw: 3.8, den: 70 });
   const bk2 = taper([[-64, -154 + b], [-84, -148 + b], [-100, -138 + b]], 14, 3); skin(c, bk2, { d: '#7a3a14', m: '#c8741c', l: '#f0a838' }, { kind: 'plain', lw: 3.4 });

@@ -240,40 +240,6 @@ function icon(ctx, k, x, y, s = 1) {
 }
 
 // ---------------------------------------------------------------- キツネ（しっぽなし）
-function drawFox(ctx, t, mood = 'idle', hp = 1) {
-  const b = Math.sin(t * 2.4) * 2.2, bk = mood === 'happy' ? -Math.abs(Math.sin(t * 9)) * 6 : 0;
-  ctx.save(); ctx.translate(0, bk);
-  // 影
-  ctx.beginPath(); ctx.ellipse(0, 4 - bk, 46, 8, 0, 0, TAU); ctx.fillStyle = '#0004'; ctx.fill();
-  // しっぽのあと（ちょこんとした毛玉＋ほうたい）
-  shape(ctx, ell(-38, -22, 11, 10, 8, .2, 4), '#fff1dc', 3.2);
-  curve(ctx, [[-44, -28], [-32, -16]], 3.5, '#fff'); curve(ctx, [[-44, -28], [-32, -16]], 1.4, '#e8465a');
-  // 後ろ足・体
-  shape(ctx, [[-30, -4], [-22, -14], [-14, -4], [-22, 2]], '#e9822c', 3.4);
-  shape(ctx, ell(0, -34 + b * .4, 36, 34, 14, .05, 3), vg(ctx, -66, -4, '#f7a449', '#e0701f'), 4);
-  shape(ctx, ell(5, -30 + b * .4, 21, 24, 12, .05, 5), vg(ctx, -52, -6, '#fff8ea', '#f2dfc0'), 0);
-  // 前足
-  shape(ctx, [[8, -12], [20, -14], [26, -2], [10, 2]], '#2d2230', 3.4);
-  shape(ctx, [[22, -14], [36, -14], [38, -4], [24, 1]], '#2d2230', 3.4);
-  // スカーフ
-  shape(ctx, [[-22, -52 + b], [20, -50 + b], [24, -42 + b], [0, -37 + b], [-24, -43 + b]], vg(ctx, -52, -37, '#47d6b6', '#1f9c88'), 3.4);
-  poly(ctx, [[10, -42 + b], [24, -30 + b], [14, -28 + b], [4, -38 + b]], '#1f9c88', 3);
-  // 頭
-  ctx.save(); ctx.translate(0, -58 + b); if (mood === 'hurt') ctx.rotate(Math.sin(t * 40) * .06);
-  shape(ctx, [[-32, -6], [-26, -36], [-12, -16]], '#e9822c', 3.6); shape(ctx, [[-27, -10], [-25, -27], [-17, -15]], '#ffb8a0', 0);
-  shape(ctx, [[32, -6], [26, -36], [12, -16]], '#e9822c', 3.6); shape(ctx, [[27, -10], [25, -27], [17, -15]], '#ffb8a0', 0);
-  shape(ctx, [[-36, 0], [-30, -16], [0, -22], [30, -16], [36, 0], [26, 14], [0, 20], [-26, 14]], vg(ctx, -22, 20, '#f7a449', '#e4772a'), 4);
-  shape(ctx, [[-30, 2], [-14, 4], [0, 10], [14, 4], [30, 2], [24, 14], [0, 20], [-24, 14]], '#fff8ea', 0);
-  if (mood === 'hurt') { curve(ctx, [[-20, -3], [-11, 3]], 3.4); curve(ctx, [[-20, 3], [-11, -3]], 3.4); curve(ctx, [[11, -3], [20, 3]], 3.4); curve(ctx, [[11, 3], [20, -3]], 3.4); }
-  else if (mood === 'happy') { curve(ctx, [[-21, 1], [-15, -5], [-9, 1]], 3.6); curve(ctx, [[9, 1], [15, -5], [21, 1]], 3.6); }
-  else { const bl = (Math.sin(t * .9) > .985) ? .2 : 1; ctx.save(); ctx.scale(1, bl); eye(ctx, -15, 1, 7.2, 0); eye(ctx, 15, 1, 7.2, 0); ctx.restore(); }
-  ctx.beginPath(); ctx.ellipse(0, 9, 4.6, 3.4, 0, 0, TAU); ctx.fillStyle = OUT; ctx.fill();
-  if (mood === 'happy') { shape(ctx, [[-6, 12], [6, 12], [0, 20]], '#e8465a', 2.4); } else curve(ctx, [[-5, 14], [0, hp < .35 ? 12 : 16], [5, 14]], 2.4);
-  ctx.beginPath(); ctx.ellipse(-24, 9, 5, 3, 0, 0, TAU); ctx.ellipse(24, 9, 5, 3, 0, 0, TAU); ctx.fillStyle = '#ff8f9a88'; ctx.fill();
-  if (hp < .35 || mood === 'hurt') { shape(ctx, [[28, -16], [33, -8], [28, -3], [23, -8]], '#bfe8ff', 2.2); }
-  ctx.restore();
-  ctx.restore();
-}
 
 // ---------------------------------------------------------------- てき（足元が 0,0）
 const ENEMY_ART = {
