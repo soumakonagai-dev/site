@@ -32,6 +32,52 @@ function furIn(c, P, cols, flow, n, len, seed) {
   pat.setTransform(new DOMMatrix().translate(P[0][0], P[0][1]).rotate(flow * 180 / Math.PI).translate(seed * 13 % 96, seed * 29 % 96).scale(1 / 3));
   pathOf(c, P); c.fillStyle = pat; c.fill();
 }
+// 毛の 1本分（根もとが太く、先が細い）を まとめ描き用の道に足す
+function hairInto(path, root, mid, tip, w) { // 三角に近い形（曲線2本）なので軽い
+  const dx = tip[0] - root[0], dy = tip[1] - root[1], m = Math.hypot(dx, dy) || 1, ox = -dy / m * w / 2, oy = dx / m * w / 2;
+  path.moveTo(root[0] + ox, root[1] + oy); path.quadraticCurveTo(mid[0] + ox * .5, mid[1] + oy * .5, tip[0], tip[1]); path.quadraticCurveTo(mid[0] - ox * .5, mid[1] - oy * .5, root[0] - ox, root[1] - oy); path.closePath();
+}
+// 輪郭の 食い込み：線の上から 内側へ、長さと太さを変えた毛を入れる。ところどころ 外へ はねる毛も出す（根もとは透明で体になじむ）
+function furEdge(c, D, flow, seed, o = {}) {
+  const r = rng(seed), ink = new Path2D(), N = D.length, fx_ = Math.cos(flow), fy = Math.sin(flow), k = o.k || 1;
+  let cx = 0, cy = 0; for (const p of D) { cx += p[0]; cy += p[1]; } cx /= N; cy /= N;
+  let acc = 0, next = 3, n = 0;
+  for (let i = 0; i < N; i++) {
+    const a = D[i], b = D[(i + 1) % N]; acc += Math.hypot(b[0] - a[0], b[1] - a[1]); if (acc < next) continue;
+    acc = 0; next = (5 + r() * 9) * k; n++;
+    let ix = cx - a[0], iy = cy - a[1]; const m = Math.hypot(ix, iy) || 1; ix /= m; iy /= m;
+    let dx = ix * .6 + fx_ * .8, dy = iy * .6 + fy * .8; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+    if (dx * ix + dy * iy < .12) { dx = ix; dy = iy; } // 外へ向くときは 内側へ
+    const L = (2 + r() * r() * 7) * k, bend = (r() - .5) * 3;
+    hairInto(ink, [a[0] - dx * .8, a[1] - dy * .8], [a[0] + dx * L * .5 - dy * bend, a[1] + dy * L * .5 + dx * bend], [a[0] + dx * L, a[1] + dy * L], (.7 + r() * 1.8) * k);
+    if (o.fly && n % 3 === 0) {
+      const root = [a[0] + ix * 7, a[1] + iy * 7], FL = (6 + r() * 9) * k, out = 2 + r() * 4;
+      const tip = [a[0] + fx_ * FL - ix * out, a[1] + fy * FL - iy * out], mid = [a[0] + fx_ * FL * .35 - ix * out * .2, a[1] + fy * FL * .35 - iy * out * .2];
+      const P = taper([root, mid, tip], 4 + r() * 3, .2, .15, 6), col = o.fly[n % o.fly.length];
+      const g = c.createLinearGradient(root[0], root[1], tip[0], tip[1]); g.addColorStop(0, col + '00'); g.addColorStop(.5, col); g.addColorStop(1, col);
+      pathOf(c, P); c.fillStyle = g; c.fill();
+      const e = new Path2D(); hairInto(e, mid, lp(mid, tip, .55), [tip[0] + (tip[0] - mid[0]) * .12, tip[1] + (tip[1] - mid[1]) * .12], 1.5 * k); c.fillStyle = FOXC.line; c.fill(e);
+    }
+  }
+  c.fillStyle = o.ink || FOXC.line; c.fill(ink);
+}
+// 色のなじませ：境目を はさんで 2色の短い毛を 互い違いに またがせ、薄いぼかしを重ねる
+function melt(c, pts, colA, colB, flow, seed, len = 9, w = 2) {
+  const D = dense(pts, false, 6), r = rng(seed), A = new Path2D(), B_ = new Path2D(), soft = new Path2D();
+  D.forEach((p, i) => i ? soft.lineTo(p[0], p[1]) : soft.moveTo(p[0], p[1]));
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = colB;
+  c.globalAlpha = .22; c.lineWidth = len * .6; c.stroke(soft);
+  c.globalAlpha = 1;
+  let acc = 0, n = 0;
+  for (let i = 1; i < D.length; i++) {
+    acc += Math.hypot(D[i][0] - D[i - 1][0], D[i][1] - D[i - 1][1]); if (acc < 4) continue; acc = 0; n++;
+    const a = flow + (r() - .5) * .7, L = len * (.45 + r()), off = (r() - .5) * len * .7 + (n % 2 ? -1 : 1) * len * .2, dx = Math.cos(a), dy = Math.sin(a);
+    const x = D[i][0] - dy * off, y = D[i][1] + dx * off;
+    hairInto(n % 2 ? A : B_, [x - dx * L * .5, y - dy * L * .5], [x + (r() - .5) * 2, y + (r() - .5) * 2], [x + dx * L * .6, y + dy * L * .6], w * (.6 + r() * .8));
+  }
+  c.fillStyle = colA; c.fill(A); c.fillStyle = colB; c.fill(B_);
+  c.restore();
+}
 function furPart(c, P, seed, flow, o = {}) {
   const [, y0, , y1] = bbox(P);
   pathOf(c, P); c.fillStyle = vg(c, y0, y1, o.top || '#f89a3e', o.mid || FOXC.m, o.bot || '#c2571a'); c.fill();
@@ -73,6 +119,7 @@ function foxLeg(c, A, far, seed, footDir) {
   // くつした（黒い足さき）
   const k = lp(A[A.length - 2], A[A.length - 1], .35), e = A[A.length - 1];
   const S = taper([k, lp(k, e, .5), e], far ? 6.4 : 7.6, far ? 6 : 7, .05, 6); pathOf(c, S); c.fillStyle = far ? '#2a1a24' : FOXC.sock; c.fill(); inkLoop(c, S, 2.2);
+  melt(c, [[k[0] - 6, k[1] + 1], [k[0], k[1] - 1], [k[0] + 6, k[1] + 1]], far ? '#9c4414' : '#d8681e', far ? '#2a1a24' : FOXC.sock, Math.atan2(e[1] - k[1], e[0] - k[0]), seed + 90, 10, 2.2);
   const paw = dense([[e[0] - 7, e[1] - 4], [e[0] + 1, e[1] - 6], [e[0] + 9 * footDir, e[1] - 2], [e[0] + 9 * footDir, e[1] + 3], [e[0] - 6, e[1] + 3]], true, 5);
   pathOf(c, paw); c.fillStyle = far ? '#2a1a24' : FOXC.sock; c.fill(); inkLoop(c, paw, 2.2);
   for (let q = 0; q < 2; q++) curve(c, [[e[0] + 2 + q * 4, e[1] - 1], [e[0] + 3 + q * 4, e[1] + 3]], 1.1, FOXC.sockL);
@@ -105,23 +152,30 @@ function drawFox(c, t, mood = 'idle', hp = 1, o = {}) {
   // ---- どう
   const mid = lp(hip, ch, .5);
   const body = dense([at(hip, -6, 17), at(mid, -2, 13 + br * .4), at(ch, -4, 21), at(ch, 12, 16), at(ch, 19, 1), at(ch, 13, -18), at(ch, -4, -22), at(mid, 2, -9), at(hip, 4, -15), at(hip, -15, -10), at(hip, -20, 5)], true, 8);
-  furPart(c, body, 5, Math.atan2(-uy, -ux) + .15, { n: 230, len: 8, w: 3.2 });
+  furPart(c, body, 5, Math.atan2(-uy, -ux) + .15, { n: 230, len: 8, w: 2.3 });
   // おなかの白い毛（下がわに沿って）
   const belly = dense([at(ch, 14, 0), at(ch, 13, -12), at(ch, -4, -20), at(mid, 0, -15), at(hip, 6, -19), at(hip, 14, -10), at(mid, 6, -5), at(ch, 0, 2)], true, 7);
   c.save(); pathOf(c, body); c.clip(); furPart(c, belly, 8, Math.atan2(-uy, -ux) + .4, { top: FOXC.cream, mid: FOXC.cream, bot: FOXC.creamD, cols: [FOXC.creamD, '#f4ddb8', '#fff8ec', '#ffffff'], n: 90, line: 0 }); blend(c, belly, FUR_W, FUR_O, Math.atan2(-uy, -ux) + .4, 7, 15); c.restore();
   creases(c, body, 21);
+  const back = Math.atan2(-uy, -ux);
+  melt(c, [at(hip, 6, -18), at(hip, 14, -10), at(mid, 6, -5), at(ch, 0, 2), at(ch, 13, 0)], '#f49a46', '#fff0d8', back + .35, 71, 11, 2.4);
+  melt(c, [at(hip, -8, 8), at(mid, 0, 4), at(ch, 2, 10)], '#c85a18', '#ffb060', back + .1, 73, 10, 1.8);
+  furEdge(c, body, back + .1, 75, { k: 1.05, fly: ['#f08a34', '#e8792a', '#ffac5c'] });
   // せなか・おしりの毛の房
   for (let i = 0; i < 4; i++) lock(c, at(hip, 8 + i * 10, 13), at(hip, 1 + i * 10, 21), at(hip, -9 + i * 10, 24 + Math.sin(t * 3 + i) * .8 - (i % 2) * 2), 10, i % 2 ? '#f08a34' : '#e8792a');
   // ---- てまえの後ろ足と もも（ももを上からかぶせて、付け根を体につなげる）
   foxLeg(c, [at(hip, 0, -8), lp([-15, -27], [8, -26], s), lp([-40, -15], [-12, -14], s), hindPaw(0)], false, 41, 1);
   const th = dense([at(hip, -16, 2), at(hip, -5, 14), at(hip, 11, 9), at(hip, 15, -5), at(hip, 9, -17), at(hip, -3, -20), at(hip, -14, -12)], true, 7);
   furPart(c, th, 12, 1.9, { n: 80, len: 8, line: 0 });
-  curve(c, [at(hip, -3, 14), at(hip, 9, 11), at(hip, 15, -3), at(hip, 9, -17)], 1.7, '#4a1a08bb');
   curve(c, [at(hip, -15, 4), at(hip, -18, -5), at(hip, -12, -13)], 2.2, FOXC.line);
   curve(c, [at(hip, -6, 7), at(hip, 3, 8), at(hip, 9, 2)], 2.4, '#ffd09088');
+  melt(c, [at(hip, -15, 6), at(hip, -4, 13), at(hip, 9, 9), at(hip, 14, -4), at(hip, 9, -15)], '#e8792a', '#ffa050', 2.1, 81, 9, 2);
+  furEdge(c, th, 2.2, 93, { k: .8, ink: '#6a2c0ecc', fly: ['#f08a34', '#ffac5c'] });
   // ---- くび（胸から 頭の中まで）
   const neck = dense([at(ch, -10, 14), lp(at(ch, 2, 20), [head[0] - 16, head[1] - 4], .55), [head[0] - 8, head[1] - 6], [head[0] + 8, head[1] + 14], at(ch, 17, 0), at(ch, 6, -6)], true, 8);
   furPart(c, neck, 17, Math.PI * .65, { n: 80, len: 7, w: 2.4 });
+  furEdge(c, neck, Math.PI * .68, 83, { k: .8, ink: '#6a2c0ecc', fly: ['#f08a34', '#ffac5c'] });
+  melt(c, [at(ch, -9, 13), at(ch, 2, 12), at(ch, 10, 8), at(ch, 16, -1)], '#e8792a', '#fbe8c8', Math.PI * .68, 85, 9, 2);
   // ---- むなげ（首もとから 体へ 食い込む房）
   for (let i = 0; i < 5; i++) lock(c, at(ch, 7 - i, 12 - i * 6), at(ch, 14 - i * 1.4, 5 - i * 7), at(ch, 6 - i * 4.5, -7 - i * 5.6 + Math.sin(t * 2.6 + i)), 13, i % 2 ? '#fff8ec' : '#fbe8c8', 2);
   // ---- スカーフ
@@ -145,6 +199,8 @@ function drawFox(c, t, mood = 'idle', hp = 1, o = {}) {
   furPart(c, sh, 26, 1.7, { n: 60, len: 8, line: 0 });
   curve(c, [at(ch, -13, 4), at(ch, -12, -6), at(ch, -5, -14)], 1.5, '#4a1a08aa');
   curve(c, [at(ch, -5, 6), at(ch, 3, 3), at(ch, 5, -5)], 2.2, '#ffd09088');
+  melt(c, [at(ch, -12, 2), at(ch, -3, 10), at(ch, 7, 4), at(ch, 7, -8)], '#e8792a', '#ffa050', 1.9, 87, 8, 1.8);
+  furEdge(c, sh, 1.9, 95, { k: .65, ink: '#6a2c0ecc' });
   for (let i = 0; i < 3; i++) notch(c, at(ch, -10 + i * 4.5, -13 - i), at(ch, -8 + i * 4.5, -8), at(ch, -5 + i * 4.5, -3), 1.8);
   c.restore();
 }
@@ -172,7 +228,9 @@ function foxHead(c, t, p, mood, hp, fierce) {
   c.save(); pathOf(c, H); c.clip();
   for (const [x, y, rr, col] of [[10, -2, 17, '255,214,150'], [30, 0, 15, '150,50,20'], [-6, -20, 20, '120,36,16'], [-20, 6, 14, '255,200,120']]) { const g = c.createRadialGradient(x, y, 1, x, y, rr); g.addColorStop(0, `rgba(${col},.42)`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
   c.restore();
-  inkLoop(c, H, 2.2);
+  melt(c, [[-22, 3], [-10, 2], [0, 7], [12, 4], [24, 1], [36, 5], [47, 7]], '#ee8630', '#fff6e4', Math.PI * .86, 89, 7, 1.7);
+  inkLoop(c, H, 1.6);
+  furEdge(c, H, Math.PI * .92, 91, { k: .6, fly: ['#f08a34', '#ffac5c'] });
   // 鼻づらのしわ（こうげきの時は 深くなる）
   for (let i = 0; i < (fierce ? 3 : 2); i++) curve(c, [[27 + i * 4.5, -2 + i], [29 + i * 4.5, 2 + i * .5], [28 + i * 4, 5 + i * .6]], fierce ? 1.4 : .9, '#7a2a1088');
   // 目じりの黒いすじ（きつねの くまどり）
