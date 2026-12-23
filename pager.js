@@ -1,7 +1,7 @@
 // index.html のゲーム一覧を読みこんで、1本ずつのページにして、左右にめくれるようにする
 (function () {
   // 専用の背景を描いてあるゲーム（images/bg/<名前>.jpg）。ほかはゲーム画面をぼかして使う
-  var REAL = ['mizutsukai', 'usotsuki-dungeon', 'battle-blast', 'kagenuke', 'sodate-battle', 'slime-shop', 'horror-drone', 'pico', 'danmaku-rogue', 'mamori-garden', 'tsugihagi', 'ishi-migaki', 'nature-box', 'rusuban', 'mahjong', 'shippo-claw', 'hana-mizumichi'];
+  var REAL = ['mizutsukai', 'usotsuki-dungeon', 'battle-blast', 'kagenuke', 'sodate-battle', 'slime-shop', 'horror-drone', 'pico', 'danmaku-rogue', 'mamori-garden', 'tsugihagi', 'ishi-migaki', 'nature-box', 'rusuban', 'mahjong', 'shippo-claw', 'hana-mizumichi', 'suguha'];
   var pager = document.getElementById('pager'), ui = document.getElementById('pagerUi');
   fetch('./', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (html) {
     var doc = new DOMParser().parseFromString(html, 'text/html');

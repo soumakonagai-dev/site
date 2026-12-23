@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head><script src="../../gate.js?v=880d7a3a"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071630">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="game-version" content="880d7a3a">
+<meta name="description" content="まっすぐ振り抜かないと斬れない、刀の一太刀ゲーム。">
+<title>直刃 すぐは</title>
+<style>
+  :root{--ink:#071630;--deep:#0c2446;--moon:#fff6dc;--gold:#ffd66e;--pale:#bcd6de;--sat:env(safe-area-inset-top)}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;overflow:hidden;background:#060a18;color:var(--moon);touch-action:none;
+    font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP","Noto Serif CJK JP",serif;font-weight:700;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  canvas#c{position:fixed;inset:0;display:block;touch-action:none;cursor:crosshair}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+  button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  /* ボタンは、端を斜めに斬り落とした形 */
+  .cut{position:relative;white-space:nowrap;min-height:52px;padding:11px 38px;font-size:20px;letter-spacing:.14em;color:var(--ink);background:linear-gradient(100deg,#fffdf2,#f3dda6);
+    clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);transition:transform .12s,filter .12s}
+  .cut:hover{filter:brightness(1.08);transform:translateX(3px)}.cut:active{transform:scale(.97)}
+  .cut.dim{color:var(--moon);background:linear-gradient(100deg,#1f4f7ae6,#0e2c52f0);font-size:17px}
+  .cut:focus-visible{outline:none;box-shadow:inset 0 0 0 3px #d8932c}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:14px;padding:calc(16px + var(--sat)) 18px calc(18px + env(safe-area-inset-bottom));pointer-events:none}
+  .screen>*{pointer-events:auto}
+  #title{justify-content:flex-end;padding-top:50vh;animation:in .5s 1.3s both}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}}
+  #title .cut{width:min(270px,80vw)}
+  #title .big{font-size:25px;min-height:62px}
+  .rec{margin:0;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;font-size:15px;color:var(--pale);text-shadow:0 1px 5px #020814,0 0 12px #020814}
+  .rec b{color:var(--moon);font-size:19px}
+  .blades{display:flex;justify-content:center;gap:4px;width:min(440px,100%)}
+  .blades button{flex:1;min-height:52px;font-size:13px;color:var(--moon);padding:4px 2px;text-shadow:0 1px 4px #020814;border-bottom:2px solid transparent}
+  .blades i{display:block;height:7px;margin:0 6px 7px;background:linear-gradient(90deg,rgb(var(--b)),#fff);clip-path:polygon(0 25%,100% 0,84% 100%,0 85%);filter:drop-shadow(0 0 5px rgb(var(--b)))}
+  .blades button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+  .blades button:disabled{color:#a9bccb;cursor:default}.blades button:disabled i{filter:brightness(.35)}
+  .veil{justify-content:center;background:radial-gradient(ellipse at 50% 45%,#081a38d9,#030812f2);overflow:auto;touch-action:pan-y;pointer-events:auto}
+  h2{margin:0;font-size:34px;letter-spacing:.2em;text-indent:.2em}
+  .veil p{margin:0;font-size:16px;line-height:1.7;color:var(--pale);text-align:center;max-width:26em}
+  .veil .cut{width:min(270px,80vw)}
+  #bar{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(8px + var(--sat));display:flex;gap:2px}
+  #bar button{min-width:52px;min-height:46px;font-size:16px;text-shadow:0 1px 4px #020814,0 0 8px #020814}
+  #over{gap:12px}
+  #rank{font-size:clamp(50px,15vw,84px);line-height:1.1;letter-spacing:.08em;text-indent:.08em;color:var(--gold);margin:0}
+  #next{font-size:15px}
+  .sc{font-size:42px;line-height:1.1;position:relative}
+  #newbest{display:block;font-size:15px;color:var(--gold);text-align:center;letter-spacing:.1em}
+  dl{margin:0;display:grid;grid-template-columns:repeat(4,auto);gap:4px 24px;text-align:center}
+  dt{font-size:13px;color:var(--pale)}dd{margin:0;font-size:21px}
+  #best{width:min(400px,92vw);text-align:center;font-size:14px;color:var(--pale)}
+  #best b{color:var(--moon);font-size:18px}
+  #bestc{display:block;width:100%;height:54px}
+  #unlock{color:var(--gold);font-size:17px}#unlock:empty{display:none}
+  @media(max-width:480px){dl{grid-template-columns:repeat(2,auto);gap:8px 44px}}
+  @media(max-height:560px){.screen{gap:8px}#title{padding-top:44vh}#title .big{min-height:50px;font-size:21px}#title .btns,#over .btns{flex-direction:row}#over{justify-content:flex-start}h2{font-size:26px}#rank{font-size:40px}.sc{font-size:30px}}
+  .btns{display:flex;flex-direction:column;align-items:center;gap:10px}
+  @media(prefers-reduced-motion:reduce){#title{animation:none}.cut{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="直刃 ゲーム画面"></canvas>
+<div id="bar" hidden><button type="button" id="mute2">音 入</button><button type="button" id="pz">休む</button></div>
+
+<main id="title" class="screen">
+  <p class="rec" id="rec"></p>
+  <div class="btns"><button type="button" class="cut big" id="go">いざ、斬る</button><button type="button" class="cut dim" id="toKeiko">稽古する</button></div>
+  <div class="blades" id="blades" role="group" aria-label="刀をえらぶ"></div>
+  <button type="button" id="mute" style="min-height:44px;padding:0 20px;font-size:15px;text-shadow:0 1px 5px #020814">音 入</button>
+</main>
+
+<section id="keiko" class="screen veil" hidden>
+  <h2>稽古</h2>
+  <p>しくじっても、刃は欠けない。<br>直線の点を見ながら、気のすむまで振る。</p>
+  <button type="button" class="cut" data-k="2">初　ゆるい</button>
+  <button type="button" class="cut" data-k="14">中　つづけて斬る</button>
+  <button type="button" class="cut" data-k="30">上　きびしい</button>
+  <button type="button" class="cut dim" id="back">もどる</button>
+</section>
+
+<section id="pause" class="screen veil" hidden>
+  <h2>休み</h2>
+  <button type="button" class="cut" id="resume">つづける</button>
+  <button type="button" class="cut dim" id="retry">はじめから</button>
+  <button type="button" class="cut dim" id="home">やめる</button>
+</section>
+
+<section id="over" class="screen veil" hidden>
+  <p>三本の刃が、すべて欠けた</p>
+  <h2 id="rank"></h2>
+  <p id="next"></p>
+  <div class="sc"><span id="newbest">最高記録</span><span id="score"></span></div>
+  <dl id="stats"></dl>
+  <div id="best">いちばんまっすぐな一太刀　直線 <b id="bestv"></b><canvas id="bestc"></canvas></div>
+  <p id="unlock"></p>
+  <div class="btns"><button type="button" class="cut" id="again">もう一度</button><button type="button" class="cut dim" id="home2">やめる</button></div>
+</section>
+
+<script src="js/scenes.js?v=880d7a3a"></script>
+<script src="js/targets.js?v=880d7a3a"></script>
+<script src="js/audio.js?v=880d7a3a"></script>
+<script src="js/game.js?v=880d7a3a"></script>
+</body>
+</html>
